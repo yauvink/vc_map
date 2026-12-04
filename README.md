@@ -41,7 +41,7 @@ Safari → открыть ссылку → «Поделиться» → «На �
 | Что | Откуда |
 |---|---|
 | Тайлы карты | `tiles.mapgenie.io` (как у leonida-gilt), кэшируются service worker'ом по мере просмотра |
-| Точки, категории, иконки (`assets/atlas.png`) | https://leonida-gilt.vercel.app (`tools/source/ref-map-data.json`) |
+| Точки, категории, иконки (`assets/atlas.png`) | https://leonida-gilt.vercel.app (`tools/source/ref-map-data.json`). На карту попадают только категории, связанные с пунктами 100% и трофеями (1245 из 2532 точек); банкоматы, остановки, заправки, магазины и т.п. отбрасываются при сборке |
 | Чек-лист 100%, трофеи, подсказки | gtabase.com — выжимка вручную в `tools/source/progress.source.mjs` |
 
 Пересборка после правок источников:

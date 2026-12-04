@@ -66,7 +66,7 @@ export function renderCard(app, root) {
       }, `🏆 ${hiddenName ? 'Скрытый трофей' : t.name}${st.target > 1 ? ` · ${fmtNum(st.cur)}/${fmtNum(st.target)}` : ''}`));
     });
     if (!items.length && !related.length && !trophies.length) {
-      links.append(h('span.card-muted', null, 'Не влияет на 100% и трофеи (утилита).'));
+      links.append(h('span.card-muted', null, 'Связана с трофеем — см. «Трофеи».'));
     }
   } else {
     const sel = h('select.select', { 'aria-label': 'Засчитывать в пункт' });

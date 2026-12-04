@@ -1,7 +1,18 @@
 import { SpriteMarkerLayer } from './sprite-layer.js';
 import { store } from './storage.js';
 import { Progress } from './progress.js';
-import { CATEGORY_HINTS, MAP_PRESETS } from '../data/category-hints.js';
+import { CATEGORY_HINTS } from '../data/category-hints.js';
+
+// Быстрые наборы фильтров (только категории, нужные для 100% и трофеев)
+const PRESETS = [
+  { label: 'Ограбления', categories: ['29022', '29023', '29024', '29025', '29026', '29027', '29051', '29052', '29054', '29082'] },
+  { label: 'Банды', categories: ['29133', '29134', '29135', '29136', '29137', '29138', '29139', '29140', '29141', '29083'] },
+  { label: 'Коллекции', categories: ['29065', '29066', '29067', '29120', '29093', '29143', '29112', '29113', '29114'] },
+  { label: 'Трюки', categories: ['29019', '29057', '29059', '29060'] },
+  { label: 'Гонки и дроны', categories: ['29084', '29085', '29086', '29087', '29088', '29089', '29090', '29091', '29142'] },
+  { label: 'Активности', categories: ['29011', '29015', '29013', '29017', '29028', '29061', '29099', '29030'] },
+  { label: 'Транспорт', categories: ['29029', '29062', '29096', '29097', '29041'] }
+];
 import { renderChecklist } from './ui/checklist.js';
 import { renderTrophies } from './ui/trophies.js';
 import { renderCard } from './ui/card.js';
@@ -408,14 +419,17 @@ function applyCategoryList(ids) {
   app.updateMap();
 }
 
-function progressCategoryIds() {
-  return Object.values(app.mapData.categories).filter((c) => !c.utility).map((c) => c.id);
+function allCategoryIds() {
+  return Object.keys(app.mapData.categories);
 }
 
 function renderPresets() {
   els.presetsRow.innerHTML = '';
-  Object.values(MAP_PRESETS).forEach((preset) => {
-    els.presetsRow.append(h('button.preset-btn', { type: 'button', onclick: () => applyCategoryList(preset.categories) }, preset.label));
+  const known = app.mapData.categories;
+  PRESETS.forEach((preset) => {
+    const cats = preset.categories.filter((id) => known[id]);
+    if (!cats.length) return;
+    els.presetsRow.append(h('button.preset-btn', { type: 'button', onclick: () => applyCategoryList(cats) }, preset.label));
   });
 }
 
@@ -426,9 +440,8 @@ function renderCategoriesTree() {
     const secGroups = groups.filter((g) => g.sectionId === sec.id);
     if (!secGroups.length) return;
     const block = h('div.section-block', null, h('h2.section-heading', null, sec.name));
-    if (sec.id === 'util') block.append(h('p.section-note', null, 'Не влияют на 100% и трофеи. Отметка «выполнено» здесь просто убирает точку.'));
     secGroups.forEach((group, idx) => {
-      const details = h('details.group-details', { open: sec.id !== 'util' && idx === 0 });
+      const details = h('details.group-details', { open: idx === 0 });
       const summary = h('summary', null,
         h('span.group-summary-title', null, group.name),
         h('span.group-summary-count', { dataset: { groupId: group.id } }, ''));
@@ -627,7 +640,10 @@ async function bootstrap() {
   app.progress = new Progress(mapData, progressData, store);
 
   const saved = store.settings.activeCategories;
-  app.activeCategories = new Set(Array.isArray(saved) ? saved : progressCategoryIds());
+  // Сохранённый фильтр мог ссылаться на удалённые категории — оставляем только существующие
+  const known = new Set(allCategoryIds());
+  const restored = Array.isArray(saved) ? saved.filter((id) => known.has(id)) : [];
+  app.activeCategories = new Set(restored.length ? restored : allCategoryIds());
 
   els.toggleShowCompleted.checked = store.settings.showCompleted;
   els.toggleShowCompleted.addEventListener('change', (e) => {
@@ -646,9 +662,8 @@ async function bootstrap() {
   els.modeTabs.forEach((btn) => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
   switchTab(store.settings.tab || 'map');
 
-  $('btn-show-all').addEventListener('click', () => applyCategoryList(Object.keys(app.mapData.categories)));
+  $('btn-show-all').addEventListener('click', () => applyCategoryList(allCategoryIds()));
   $('btn-hide-all').addEventListener('click', () => applyCategoryList([]));
-  $('btn-show-progress').addEventListener('click', () => applyCategoryList(progressCategoryIds()));
   $('btn-focus-clear').addEventListener('click', () => app.clearFocus());
   $('btn-cancel-pin').addEventListener('click', () => setAddPinMode(false));
   els.btnAddPin.addEventListener('click', () => setAddPinMode(!app.addPinMode));

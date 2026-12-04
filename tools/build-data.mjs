@@ -23,6 +23,8 @@ for (const m of ref.markers) countByCat[m[1]] = (countByCat[m[1]] || 0) + 1;
 // ---- 1. Какие категории участвуют в прогрессе ----
 const progressCats = new Set();
 const relatedCats = new Set();
+// Отдельные точки, нужные трофеям (их категория целиком не нужна — оставляем только эти точки)
+const pinnedMarkers = new Set();
 const useCat = (id, where, set) => {
   if (!cats[id]) errors.push(`${where}: нет категории ${id}`);
   set.add(id);
@@ -46,7 +48,7 @@ for (const t of TROPHIES) {
   (t.markers || []).concat(p.markers || []).forEach((mid) => {
     const m = markersById.get(mid);
     if (!m) errors.push(`${t.id}: нет точки ${mid}`);
-    else relatedCats.add(m[1]);
+    else pinnedMarkers.add(mid);
   });
   if (p.type === 'entry' && !entryIds.has(p.entry)) errors.push(`${t.id}: нет entry ${p.entry}`);
   if (p.type === 'item' && !itemIds.has(p.item)) errors.push(`${t.id}: нет пункта ${p.item}`);
@@ -66,25 +68,29 @@ if (grades.platinum !== 1 || grades.gold !== 2 || grades.silver !== 6 || grades.
   errors.push(`распределение трофеев ${JSON.stringify(grades)} ≠ 1/2/6/46`);
 }
 
-// ---- 2. Карта: группы «прогресс» и «утилиты» ----
+// ---- 2. Карта: только то, что нужно для 100% и трофеев ----
+// Категории без связи с чек-листом/трофеями (банкоматы, остановки, заправки, магазины одежды…) выкидываем целиком.
 const tracked = new Set([...progressCats, ...relatedCats]);
-const sections = [...ref.sections, { id: 'util', name: 'Утилиты (без прогресса)' }];
-const groups = [];
-for (const g of ref.groups) {
-  const main = g.children.filter((c) => tracked.has(c));
-  const util = g.children.filter((c) => !tracked.has(c));
-  if (main.length) groups.push({ ...g, children: main });
-  if (util.length) groups.push({ ...g, id: `u${g.id}`, sectionId: 'util', children: util });
-}
+const markers = ref.markers.filter((m) => tracked.has(m[1]) || pinnedMarkers.has(m[0]));
+const outCount = {};
+for (const m of markers) outCount[m[1]] = (outCount[m[1]] || 0) + 1;
+const keptCats = new Set(Object.keys(outCount));
+
+const sections = ref.sections;
+const groups = ref.groups
+  .map((g) => ({ ...g, children: g.children.filter((c) => keptCats.has(c)) }))
+  .filter((g) => g.children.length);
 const outCats = {};
-for (const [id, c] of Object.entries(cats)) {
+for (const id of keptCats) {
+  const c = cats[id];
+  const onlyPinned = !tracked.has(id);
   outCats[id] = {
-    id, groupId: c.groupId, name: c.name, nameEn: c.nameEn, icon: c.icon,
-    count: countByCat[id] || 0,
-    utility: !tracked.has(id),
+    id, groupId: c.groupId, name: onlyPinned ? `${c.name} (для трофея)` : c.name, nameEn: c.nameEn, icon: c.icon,
+    count: outCount[id],
     counted: progressCats.has(id)
   };
 }
+const dropped = Object.keys(cats).filter((id) => !keptCats.has(id));
 
 const mapData = {
   version: new Date().toISOString().slice(0, 10),
@@ -97,7 +103,7 @@ const mapData = {
   sections,
   groups,
   categories: outCats,
-  markers: ref.markers
+  markers
 };
 
 // ---- 3. Прогресс ----
@@ -119,9 +125,9 @@ const trophies = TROPHIES.map((t) => {
 const progressData = { version: mapData.version, sections: SECTIONS, items, trophies, gaps };
 
 // ---- 4. Отчёт ----
-console.log('Категорий: прогресс', progressCats.size, '· связанные', relatedCats.size, '· утилиты',
-  Object.values(outCats).filter((c) => c.utility).length);
-console.log('Точек всего:', ref.markers.length);
+console.log('Категорий: засчитываются', progressCats.size, '· связанные', relatedCats.size, '· отдельные точки трофеев', pinnedMarkers.size);
+console.log('Точек на карте:', markers.length, 'из', ref.markers.length, '· выкинуто категорий:', dropped.length);
+console.log('  выкинуты:', dropped.map((id) => cats[id].nameEn).join(', '));
 console.log('\nПункт чек-листа                         на карте / цель / всего');
 for (const it of items) {
   const flag = it.gap ? '  ⚠ нужна инфа' : '';
