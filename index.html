@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="Личная карта GTA 6 для 100% прохождения и всех трофеев PS5. Прогресс хранится на устройстве.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="VC Map">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>VC Map — 100% и трофеи GTA 6</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="vendor/leaflet.css">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <div class="app-shell">
+    <div class="Drawer" id="sidebar-drawer" aria-label="Меню: фильтры, 100% и трофеи">
+      <div class="Drawer-scroller">
+        <aside class="Drawer-sheet" id="sidebar-sheet">
+          <header class="sidebar-header">
+            <div class="brand-row">
+              <div class="brand-mark" aria-hidden="true">VI</div>
+              <div class="brand-text">
+                <h1 class="brand-title">VC Map · 100%</h1>
+                <p class="brand-subtitle">Леонида: точки, чек-лист и трофеи</p>
+              </div>
+              <button type="button" class="icon-btn drawer-close-btn" id="drawer-close" aria-label="Закрыть панель">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+              </button>
+            </div>
+
+            <div class="progress-strip">
+              <div class="progress-meta">
+                <span>Прохождение</span>
+                <span class="pct-pill" id="overall-pct">0%</span>
+              </div>
+              <div class="progress-track"><div class="progress-fill" id="overall-fill"></div></div>
+              <div class="progress-sub" id="overall-sub"></div>
+            </div>
+
+            <label class="toggle-chip toggle-chip--global">
+              <input type="checkbox" id="toggle-show-completed">
+              <span>Показывать выполненные <small>(на карте — серыми)</small></span>
+            </label>
+
+            <nav class="mode-tabs" aria-label="Разделы меню">
+              <button type="button" class="mode-tab is-active" data-tab="map" aria-pressed="true">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18l-6 3V6l6-3 6 3 6-3v15l-6 3-6-3zM9 3v15M15 6v15"/></svg>
+                <span>Карта</span>
+              </button>
+              <button type="button" class="mode-tab" data-tab="checklist" aria-pressed="false">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                <span>100%</span>
+              </button>
+              <button type="button" class="mode-tab" data-tab="trophies" aria-pressed="false">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg>
+                <span>Трофеи</span>
+              </button>
+            </nav>
+          </header>
+
+          <!-- Вкладка «Карта» -->
+          <section class="tab-panel is-active" id="panel-map" aria-label="Фильтры точек на карте">
+            <search class="search-box">
+              <label for="marker-search" class="sr-only">Поиск точек</label>
+              <input type="search" id="marker-search" placeholder="Найти точку, банк, трамплин, заметку..." autocomplete="off">
+              <button type="button" id="search-clear" class="search-clear" aria-label="Очистить поиск" hidden>×</button>
+            </search>
+            <div id="search-results" class="search-results" hidden></div>
+            <div class="presets-row" id="presets-row" aria-label="Быстрые наборы фильтров"></div>
+            <div class="bulk-actions">
+              <button type="button" class="btn-chip" id="btn-show-all">Показать все</button>
+              <button type="button" class="btn-chip" id="btn-hide-all">Скрыть все</button>
+              <button type="button" class="btn-chip" id="btn-show-progress">Только 100%</button>
+            </div>
+            <div class="categories-tree" id="categories-tree"></div>
+          </section>
+
+          <!-- Вкладка «100%» -->
+          <section class="tab-panel" id="panel-checklist" aria-label="Чек-лист 100%" hidden></section>
+
+          <!-- Вкладка «Трофеи» -->
+          <section class="tab-panel" id="panel-trophies" aria-label="Трофеи" hidden></section>
+
+          <footer class="sidebar-footer" id="sidebar-footer">
+            <button type="button" class="footer-btn footer-btn--gaps" id="btn-gaps" title="Каких данных не хватает">ⓘ Нужна инфа (<span id="gaps-count">0</span>)</button>
+            <button type="button" class="footer-btn" id="btn-backup">Бэкап<span class="dot" id="backup-dot" hidden></span></button>
+            <button type="button" class="footer-btn footer-btn--accent" id="btn-install-pwa">Установить</button>
+          </footer>
+        </aside>
+      </div>
+    </div>
+
+    <main class="map-stage" id="map-stage">
+      <div class="map-topbar">
+        <button type="button" class="floating-btn menu-trigger" id="drawer-open" aria-label="Открыть меню" aria-expanded="false" aria-controls="sidebar-drawer">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          <span id="menu-pct">Меню</span>
+        </button>
+
+        <div class="map-controls-right">
+          <div class="layer-switch" role="group" aria-label="Стиль карты">
+            <button type="button" class="layer-btn is-active" data-tiles="day">День</button>
+            <button type="button" class="layer-btn" data-tiles="night">Ночь</button>
+          </div>
+          <button type="button" class="floating-btn" id="btn-add-pin" aria-pressed="false" title="Поставить свою метку">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            <span>Метка</span>
+          </button>
+          <button type="button" class="floating-btn" id="btn-reset-view" aria-label="Показать всю Леониду" title="Показать всю Леониду">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="focus-banner" id="focus-banner" hidden>
+        <span id="focus-label"></span>
+        <button type="button" class="btn-chip" id="btn-focus-clear" aria-label="Сбросить и вернуть фильтры">✕ Сбросить</button>
+      </div>
+
+      <div class="add-pin-banner" id="add-pin-banner" hidden>
+        <span>Нажмите на карту, чтобы поставить метку</span>
+        <button type="button" class="btn-chip" id="btn-cancel-pin">Отмена</button>
+      </div>
+
+      <div id="map" class="leonida-map" role="application" aria-label="Интерактивная карта штата Леонида"></div>
+      <div id="map-tooltip" class="map-tooltip" role="tooltip" hidden></div>
+
+      <article id="marker-card" class="marker-card" aria-live="polite" hidden></article>
+
+      <div class="map-bottombar">
+        <div class="map-status-pill" id="map-status-pill" aria-live="polite">
+          Точек: <strong id="visible-count">0</strong> · осталось <strong id="left-count">0</strong>
+        </div>
+      </div>
+
+      <div class="toast" id="toast" role="status" hidden>
+        <span id="toast-text"></span>
+        <button type="button" class="btn-chip" id="toast-action" hidden>Отменить</button>
+      </div>
+    </main>
+  </div>
+
+  <!-- Новая метка -->
+  <dialog id="custom-pin-dialog" class="modal-dialog" closedby="any" aria-labelledby="custom-pin-title">
+    <div class="modal-head">
+      <h2 id="custom-pin-title">Новая метка</h2>
+      <form method="dialog"><button type="submit" class="icon-btn" aria-label="Закрыть">×</button></form>
+    </div>
+    <form id="custom-pin-form" class="modal-form">
+      <label class="field-label">
+        <span>Название</span>
+        <input type="text" id="custom-pin-name" placeholder="Например: Фламинго у бассейна" required maxlength="80">
+      </label>
+      <label class="field-label">
+        <span>Засчитывать в пункт 100% / трофей</span>
+        <select id="custom-pin-item" class="select"></select>
+      </label>
+      <label class="field-label">
+        <span>Заметка</span>
+        <textarea id="custom-pin-note" rows="3" placeholder="Что здесь, как добраться..." maxlength="500"></textarea>
+      </label>
+      <div class="modal-actions">
+        <button type="submit" class="btn-primary">Сохранить метку</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Пробелы в данных -->
+  <dialog id="gaps-dialog" class="modal-dialog modal-dialog--wide" closedby="any" aria-labelledby="gaps-title">
+    <div class="modal-head">
+      <h2 id="gaps-title">Нужна информация</h2>
+      <form method="dialog"><button type="submit" class="icon-btn" aria-label="Закрыть">×</button></form>
+    </div>
+    <p class="modal-desc">Для этих пунктов в источниках (leonida-gilt / mapgenie и gtabase) нет координат или точного списка. Пока их можно вести ручным счётчиком или своими метками («+ Метка» → привязать к пункту).</p>
+    <div id="gaps-list" class="gaps-list"></div>
+  </dialog>
+
+  <!-- Бэкап и настройки -->
+  <dialog id="backup-dialog" class="modal-dialog" closedby="any" aria-labelledby="backup-title">
+    <div class="modal-head">
+      <h2 id="backup-title">Бэкап и настройки</h2>
+      <form method="dialog"><button type="submit" class="icon-btn" aria-label="Закрыть">×</button></form>
+    </div>
+    <p class="modal-desc">Прогресс хранится только на этом устройстве. На iPhone у иконки на экране «Домой» своё хранилище, отдельное от Safari. Время от времени сохраняйте бэкап в «Файлы».</p>
+    <p class="modal-desc" id="backup-last"></p>
+    <div class="modal-actions">
+      <button type="button" class="btn-primary" id="btn-export">Сохранить бэкап (.json)</button>
+      <label class="btn-secondary file-btn">
+        Загрузить бэкап…
+        <input type="file" id="import-file" accept="application/json,.json" hidden>
+      </label>
+      <label class="toggle-chip toggle-chip--row">
+        <input type="checkbox" id="import-replace">
+        <span>При загрузке заменить текущий прогресс (иначе — объединить)</span>
+      </label>
+      <label class="toggle-chip toggle-chip--row">
+        <input type="checkbox" id="toggle-spoilers">
+        <span>Скрывать спойлеры (названия миссий и скрытых трофеев)</span>
+      </label>
+      <button type="button" class="btn-danger" id="btn-reset">Сбросить весь прогресс</button>
+    </div>
+    <p class="modal-credit">Тайлы карты © mapgenie.io, точки и иконки — leonida-gilt.vercel.app, чек-лист и трофеи — gtabase.com. Личный некоммерческий проект.</p>
+  </dialog>
+
+  <!-- Установка PWA -->
+  <dialog id="pwa-dialog" class="modal-dialog" closedby="any" aria-labelledby="pwa-title">
+    <div class="modal-head">
+      <h2 id="pwa-title">Установка на телефон</h2>
+      <form method="dialog"><button type="submit" class="icon-btn" aria-label="Закрыть">×</button></form>
+    </div>
+    <p class="modal-desc">Приложение откроется без рамок браузера и будет работать офлайн (карта — в уже просмотренных районах).</p>
+    <div class="pwa-steps">
+      <div class="pwa-step"><strong>iPhone (Safari):</strong> «Поделиться» → «На экран „Домой“» → «Добавить». Отмечайте прогресс уже в установленном приложении: данные Safari туда не переносятся (можно перенести через бэкап).</div>
+      <div class="pwa-step"><strong>Android (Chrome):</strong> меню <code>⋮</code> → «Установить приложение».</div>
+      <div class="pwa-step"><strong>Компьютер (Chrome / Edge):</strong> значок установки в адресной строке.</div>
+    </div>
+    <form method="dialog" class="modal-actions"><button type="submit" class="btn-primary">Понятно</button></form>
+  </dialog>
+
+  <script src="vendor/leaflet.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
