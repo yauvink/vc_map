@@ -616,6 +616,7 @@ function onStoreChange() {
 // ===== Старт =====
 async function bootstrap() {
   app.drawer = setupResponsiveDrawer();
+  $('app-version').textContent = `v${window.APP_VERSION || '?'}`;
 
   const [mapData, progressData] = await Promise.all([
     fetch('data/map-data.json').then((r) => r.json()),

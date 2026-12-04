@@ -189,7 +189,7 @@ function fillItemBody(app, it, body) {
 export function entryRow(app, e) {
   const { store } = app;
   const done = store.isDone(e.id);
-  const spoiler = e.spoiler && store.settings.spoilers && !done;
+  const spoiler = e.spoiler && store.settings.hideSpoilers && !done;
   const title = h('span.check-row-title', { class: `check-row-title${spoiler ? ' spoiler' : ''}`, title: spoiler ? 'Нажмите, чтобы показать' : '' },
     e.num ? `${e.num}. ${e.name}` : e.name);
   if (spoiler) title.addEventListener('click', (ev) => { ev.preventDefault(); title.classList.remove('spoiler'); }, { once: true });

@@ -7,7 +7,7 @@
 //   trophiesManual: { [trophyId]: timestamp }                 — трофей отмечен вручную
 //   custom:   [{ id, name, note, lat, lng, itemId, createdAt }] — свои метки
 //   notes:    { [markerId]: string }                          — заметки к точкам
-//   settings: { activeCategories, showCompleted, tileStyle, lastView, tab, spoilers, trophyFilter, lastExportAt }
+//   settings: { activeCategories, showCompleted, tileStyle, lastView, tab, hideSpoilers, trophyFilter, lastExportAt }
 // }
 
 import { debounce } from './util.js';
@@ -30,7 +30,7 @@ function defaults() {
       tileStyle: 'day',
       lastView: null,
       tab: 'map',
-      spoilers: true,
+      hideSpoilers: false,
       trophyFilter: 'all',
       lastExportAt: null
     }

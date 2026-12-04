@@ -68,7 +68,7 @@ export function renderTrophies(app, panel) {
 
 function renderTrophy(app, t, st, targets) {
   const { store, progress } = app;
-  const spoiler = t.hidden && store.settings.spoilers && !st.earned;
+  const spoiler = t.hidden && store.settings.hideSpoilers && !st.earned;
   const numeric = st.target !== null && st.target > 1;
   const fmt = st.money ? fmtMoney : fmtNum;
 

@@ -58,7 +58,7 @@ export function renderCard(app, root) {
     related.forEach((it) => links.append(itemChip(app, it, false)));
     trophies.forEach((t) => {
       const st = progress.trophyState(t);
-      const hiddenName = t.hidden && store.settings.spoilers && !st.earned;
+      const hiddenName = t.hidden && store.settings.hideSpoilers && !st.earned;
       links.append(h('button.link-chip.link-chip--trophy', {
         type: 'button',
         class: `link-chip link-chip--trophy grade-${t.grade}${st.earned ? ' is-earned' : ''}`,

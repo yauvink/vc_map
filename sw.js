@@ -1,6 +1,6 @@
 // Service worker VC Map: офлайн-работа приложения и кэш просмотренных тайлов карты.
-// При изменении файлов приложения увеличьте VERSION — пользователю предложат обновиться.
-const VERSION = 'v1';
+// VERSION синхронизирована с js/version.js — меняйте через tools/bump-version.sh
+const VERSION = '1.1.0';
 const CACHE_STATIC = `vcmap-static-${VERSION}`;
 const CACHE_DATA = 'vcmap-data';
 const CACHE_TILES = 'vcmap-tiles-v1';
@@ -12,6 +12,7 @@ const STATIC_ASSETS = [
   './manifest.webmanifest',
   './css/styles.css',
   './css/app.css',
+  './js/version.js',
   './js/app.js',
   './js/util.js',
   './js/storage.js',

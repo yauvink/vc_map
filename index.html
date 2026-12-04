@@ -27,7 +27,7 @@
             <div class="brand-row">
               <div class="brand-mark" aria-hidden="true">VI</div>
               <div class="brand-text">
-                <h1 class="brand-title">VC Map · 100%</h1>
+                <h1 class="brand-title">VC Map · 100% <span class="app-version" id="app-version"></span></h1>
                 <p class="brand-subtitle">Леонида: точки, чек-лист и трофеи</p>
               </div>
               <button type="button" class="icon-btn drawer-close-btn" id="drawer-close" aria-label="Закрыть панель">
@@ -202,7 +202,7 @@
       </label>
       <label class="toggle-chip toggle-chip--row">
         <input type="checkbox" id="toggle-spoilers">
-        <span>Скрывать спойлеры (названия миссий и скрытых трофеев)</span>
+        <span>Размывать спойлеры (названия миссий и скрытых трофеев до отметки)</span>
       </label>
       <button type="button" class="btn-danger" id="btn-reset">Сбросить весь прогресс</button>
     </div>
@@ -224,6 +224,7 @@
     <form method="dialog" class="modal-actions"><button type="submit" class="btn-primary">Понятно</button></form>
   </dialog>
 
+  <script src="js/version.js"></script>
   <script src="vendor/leaflet.js"></script>
   <script type="module" src="js/app.js"></script>
 </body>

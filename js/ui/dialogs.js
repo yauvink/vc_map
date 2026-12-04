@@ -24,7 +24,7 @@ export function setupGaps(app) {
         let name = gap.name;
         if (g.kind === 'trophy') {
           const t = app.progress.trophyById.get(gap.id);
-          if (t?.hidden && app.store.settings.spoilers && !app.progress.trophyState(t).earned) name = `${t.name} (скрытый)`;
+          if (t?.hidden && app.store.settings.hideSpoilers && !app.progress.trophyState(t).earned) name = `${t.name} (скрытый)`;
         }
         list.append(h('button.gap-row', {
           type: 'button',
@@ -59,12 +59,12 @@ export function setupBackup(app) {
     $('backup-last').textContent = last
       ? `Последний бэкап: ${new Date(last).toLocaleString('ru-RU', { day: '2-digit', month: 'long', hour: '2-digit', minute: '2-digit' })}`
       : 'Бэкап ещё не сохранялся.';
-    $('toggle-spoilers').checked = store.settings.spoilers;
+    $('toggle-spoilers').checked = store.settings.hideSpoilers;
     dialog.showModal();
   });
 
   $('toggle-spoilers').addEventListener('change', (e) => {
-    store.setSetting('spoilers', e.target.checked);
+    store.setSetting('hideSpoilers', e.target.checked);
     app.rerender();
   });
 
