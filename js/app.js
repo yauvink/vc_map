@@ -200,7 +200,7 @@ function initMap() {
   app.layer = new SpriteMarkerLayer({
     atlasUrl: cfg.atlasUrl,
     isDone: (id) => store.isDone(id),
-    hasNote: (id) => Boolean(store.state.notes[id]),
+    hasNote: () => false,
     onMarkerClick: (marker, cat, isCustom) => {
       if (!marker) return app.closeCard();
       app.selectMarker(marker, cat, isCustom, false);
@@ -396,7 +396,7 @@ function fillItemSelect(select, value) {
   for (const sec of app.progressData.sections) {
     const og = h('optgroup', { label: sec.name });
     app.progressData.items
-      .filter((it) => it.section === sec.id && !it.entries)
+      .filter((it) => it.section === sec.id && !it.entries && !it.manualComplete)
       .forEach((it) => {
         const cur = app.progress.itemCount(it);
         og.append(h('option', { value: it.id }, `${it.gap ? 'ⓘ ' : ''}${it.name} (${fmtNum(cur)}/${fmtNum(it.target)})`));
@@ -638,6 +638,16 @@ async function bootstrap() {
   app.mapData = mapData;
   app.progressData = progressData;
   app.progress = new Progress(mapData, progressData, store);
+
+  // Миграция v1.3: суммы сбыта стали пунктами «отметить пройденным»
+  progressData.items.filter((it) => it.manualComplete).forEach((it) => {
+    const c = store.getCounter(it.id);
+    if (c >= it.target && !store.isDone(it.id)) store.state.done[it.id] = Date.now();
+    delete store.state.counters[it.id];
+  });
+  if (store.state.counters['trophy:t.treatYoSelf'] >= 100000) store.state.trophiesManual['t.treatYoSelf'] = Date.now();
+  delete store.state.counters['trophy:t.treatYoSelf'];
+  store.touch();
 
   const saved = store.settings.activeCategories;
   // Сохранённый фильтр мог ссылаться на удалённые категории — оставляем только существующие

@@ -68,6 +68,11 @@ export class Progress {
   // ===== Пункты чек-листа =====
   itemBreakdown(item) {
     const done = this.s.done;
+    // Пункт, который отмечается целиком (суммы сбыта)
+    if (item.manualComplete) {
+      const total = done[item.id] ? item.target : 0;
+      return { markers: 0, entries: 0, custom: 0, manual: total, total };
+    }
     let markers = 0;
     for (const c of item.mapCategories || []) {
       for (const m of this.markersByCat.get(c) || []) if (done[m[0]]) markers++;
@@ -127,8 +132,8 @@ export class Progress {
         cur = this.isDone(p.entry) ? 1 : 0; target = 1; break;
       case 'item': {
         const it = this.itemById.get(p.item);
+        if (it?.manualComplete) { cur = this.itemComplete(it) ? 1 : 0; target = 1; break; }
         cur = it ? this.itemCount(it) : 0; target = p.target ?? it?.target ?? 1;
-        money = it?.counter === 'money';
         break;
       }
       case 'categories':

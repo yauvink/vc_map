@@ -1,7 +1,5 @@
 // Карточка выбранной точки на карте
-import { h, spriteIcon, fmtNum, debounce } from '../util.js';
-
-const saveNote = debounce((store, id, text) => store.setNote(id, text), 400);
+import { h, spriteIcon, fmtNum } from '../util.js';
 
 const GRADE_LABEL = { platinum: 'Платина', gold: 'Золото', silver: 'Серебро', bronze: 'Бронза' };
 
@@ -12,10 +10,6 @@ export function renderCard(app, root) {
   const done = store.isDone(id);
   const custom = isCustom ? store.state.custom.find((c) => c.id === id) : null;
   if (isCustom && !custom) return;
-
-  // Сохраняем фокус/набор в заметке при перерисовке
-  const activeId = document.activeElement?.id;
-  const activeVal = document.activeElement?.value;
 
   root.innerHTML = '';
 
@@ -78,37 +72,11 @@ export function renderCard(app, root) {
   }
   root.append(h('div.card-section', null, h('div.card-section-title', null, 'Засчитывается в'), links));
 
-  // Заметка
-  const noteVal = isCustom ? custom.note || '' : store.state.notes[id] || '';
-  const ta = h('textarea.note-input', { id: 'card-note', rows: 2, maxlength: 500, placeholder: 'Заметка к точке (видна только вам)…' });
-  ta.value = activeId === 'card-note' ? activeVal : noteVal;
-  ta.addEventListener('input', () => {
-    if (isCustom) {
-      custom.note = ta.value.trim();
-      store.touch();
-    } else saveNote(store, id, ta.value);
-  });
-  ta.addEventListener('blur', () => {
-    if (!isCustom) saveNote.flush(store, id, ta.value);
-    app.layer?.redraw();
-  });
-  root.append(h('div.card-section', null, h('div.card-section-title', null, 'Заметка'), ta));
+  // У своей метки показываем её описание (только текст)
+  if (isCustom && custom.note) root.append(h('p.marker-card-hint', null, custom.note));
 
   // Нижние действия
   const actions = h('div.marker-card-actions');
-  actions.append(h('button.btn-secondary', {
-    type: 'button',
-    onclick: async (e) => {
-      const btn = e.currentTarget;
-      try {
-        await navigator.clipboard.writeText(location.href);
-        btn.textContent = 'Скопировано!';
-        setTimeout(() => { btn.textContent = 'Ссылка на точку'; }, 1500);
-      } catch {
-        prompt('Ссылка на точку:', location.href);
-      }
-    }
-  }, 'Ссылка на точку'));
   if (isCustom) {
     actions.append(h('button.btn-secondary', {
       type: 'button',
@@ -126,8 +94,7 @@ export function renderCard(app, root) {
       }
     }, 'Удалить метку'));
   }
-  root.append(actions);
-  root.append(h('div.marker-card-meta', null, `Координаты: ${marker[2].toFixed(4)}, ${marker[3].toFixed(4)}`));
+  if (actions.children.length) root.append(actions);
 }
 
 function itemChip(app, it, counted) {

@@ -28,20 +28,24 @@
               <div class="brand-mark" aria-hidden="true">VI</div>
               <div class="brand-text">
                 <h1 class="brand-title">VC Map · 100% <span class="app-version" id="app-version"></span></h1>
-                <p class="brand-subtitle">Леонида: точки, чек-лист и трофеи</p>
               </div>
               <button type="button" class="icon-btn drawer-close-btn" id="drawer-close" aria-label="Закрыть панель">
                 <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
               </button>
             </div>
 
+            <div class="header-actions">
+              <button type="button" class="header-btn header-btn--gaps" id="btn-gaps" title="Каких данных не хватает">ⓘ Нужна инфа (<span id="gaps-count">0</span>)</button>
+              <button type="button" class="header-btn" id="btn-backup">Бэкап<span class="dot" id="backup-dot" hidden></span></button>
+              <button type="button" class="header-btn header-btn--accent" id="btn-install-pwa">Установить</button>
+            </div>
+
             <div class="progress-strip">
               <div class="progress-meta">
-                <span>Прохождение</span>
                 <span class="pct-pill" id="overall-pct">0%</span>
+                <span class="progress-sub" id="overall-sub"></span>
               </div>
               <div class="progress-track"><div class="progress-fill" id="overall-fill"></div></div>
-              <div class="progress-sub" id="overall-sub"></div>
             </div>
 
             <label class="toggle-chip toggle-chip--global">
@@ -51,15 +55,15 @@
 
             <nav class="mode-tabs" aria-label="Разделы меню">
               <button type="button" class="mode-tab is-active" data-tab="map" aria-pressed="true">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18l-6 3V6l6-3 6 3 6-3v15l-6 3-6-3zM9 3v15M15 6v15"/></svg>
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18l-6 3V6l6-3 6 3 6-3v15l-6 3-6-3zM9 3v15M15 6v15"/></svg>
                 <span>Карта</span>
               </button>
               <button type="button" class="mode-tab" data-tab="checklist" aria-pressed="false">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
                 <span>100%</span>
               </button>
               <button type="button" class="mode-tab" data-tab="trophies" aria-pressed="false">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg>
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg>
                 <span>Трофеи</span>
               </button>
             </nav>
@@ -87,11 +91,6 @@
           <!-- Вкладка «Трофеи» -->
           <section class="tab-panel" id="panel-trophies" aria-label="Трофеи" hidden></section>
 
-          <footer class="sidebar-footer" id="sidebar-footer">
-            <button type="button" class="footer-btn footer-btn--gaps" id="btn-gaps" title="Каких данных не хватает">ⓘ Нужна инфа (<span id="gaps-count">0</span>)</button>
-            <button type="button" class="footer-btn" id="btn-backup">Бэкап<span class="dot" id="backup-dot" hidden></span></button>
-            <button type="button" class="footer-btn footer-btn--accent" id="btn-install-pwa">Установить</button>
-          </footer>
         </aside>
       </div>
     </div>

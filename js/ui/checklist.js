@@ -34,8 +34,11 @@ function renderItem(app, it) {
   const { progress, store } = app;
   const count = progress.itemCount(it);
   const complete = count >= it.target;
-  const money = it.counter === 'money';
+  const money = Boolean(it.manualComplete);
   const fmt = money ? fmtMoney : fmtNum;
+  const countText = it.manualComplete
+    ? (complete ? `Выполнено · ${fmtMoney(it.target)}` : `Цель: ${fmtMoney(it.target)}`)
+    : `${fmt(count)} / ${fmt(it.target)}${it.total && it.total !== it.target ? ` (из ${fmtNum(it.total)})` : ''}`;
 
   const details = h('details.ci', {
     class: `ci${complete ? ' is-done' : ''}`,
@@ -50,7 +53,7 @@ function renderItem(app, it) {
       h('span.check-row-weight', null, `${it.weight}%`)),
     h('div.ci-progress', null,
       h('div.progress-track', null, h('div.progress-fill', { style: { '--progress-pct': `${pct(count, it.target)}%` } })),
-      h('span.ci-count', null, `${fmt(count)} / ${fmt(it.target)}${it.total && it.total !== it.target ? ` (из ${fmtNum(it.total)})` : ''}`))
+      h('span.ci-count', null, countText))
   );
   details.append(summary);
 
@@ -77,7 +80,7 @@ function fillItemBody(app, it, body) {
   const { progress, store } = app;
   const showDone = store.settings.showCompleted;
   const b = progress.itemBreakdown(it);
-  const money = it.counter === 'money';
+  const money = false;
 
   if (it.nameEn) body.append(h('div.ci-en', null, `В игре: ${it.nameEn}`));
   if (it.note) body.append(h('p.ci-note', null, it.note));
@@ -90,6 +93,16 @@ function fillItemBody(app, it, body) {
   if (b.custom) parts.push(`свои метки: ${b.custom}`);
   if (it.counter) parts.push(`вручную: ${money ? fmtMoney(b.manual) : fmtNum(b.manual)}`);
   if (parts.length > 1) body.append(h('div.ci-breakdown', null, parts.join(' · ')));
+
+  // Пункт целиком: одна кнопка
+  if (it.manualComplete) {
+    const done = store.isDone(it.id);
+    body.append(h('button.btn-primary.btn-done', {
+      type: 'button',
+      class: `btn-primary btn-done${done ? ' is-found' : ''}`,
+      onclick: () => app.setDone(it.id, !done)
+    }, done ? '✓ Пройдено — снять отметку' : 'Отметить пройденным'));
+  }
 
   // Ручной счётчик
   if (it.counter) body.append(counterControl(app, it.id, money, it.mapCategories?.length ? 'Найдено вне карты' : 'Счётчик'));

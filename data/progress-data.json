@@ -1,5 +1,5 @@
 {
- "version": "2026-12-04",
+ "version": "2026-12-05",
  "sections": [
   {
    "id": "story",
@@ -914,7 +914,7 @@
    "nameEn": "Narcotics Fenced",
    "weight": 2,
    "target": 100000,
-   "counter": "money",
+   "manualComplete": true,
    "relatedCategories": [
     "29082"
    ],
@@ -928,7 +928,7 @@
    "nameEn": "Jewelry Fenced",
    "weight": 2,
    "target": 100000,
-   "counter": "money",
+   "manualComplete": true,
    "relatedCategories": [
     "29082"
    ],
@@ -942,7 +942,7 @@
    "nameEn": "Marked Bills Fenced",
    "weight": 2,
    "target": 250000,
-   "counter": "money",
+   "manualComplete": true,
    "relatedCategories": [
     "29082"
    ],
@@ -971,7 +971,7 @@
    "nameEn": "Vehicles Fenced",
    "weight": 2,
    "target": 200000,
-   "counter": "money",
+   "manualComplete": true,
    "relatedCategories": [
     "29096",
     "29097",
@@ -2088,9 +2088,7 @@
    "desc": "Потратить $100 000 в магазинах.",
    "tip": "Быстрее всего — оружие, тюнинг и тату.",
    "progress": {
-    "type": "counter",
-    "target": 100000,
-    "money": true
+    "type": "manual"
    }
   },
   {

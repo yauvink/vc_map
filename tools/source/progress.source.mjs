@@ -6,7 +6,8 @@
 //   mapCategories  — категории карты, выполненные точки которых засчитываются в пункт
 //   relatedCategories — категории, которые просто полезно показать на карте (не засчитываются)
 //   entries        — именованные подпункты с галочками (миссии, игры…)
-//   counter        — ручной счётчик (+/−) для того, чего нет на карте; 'money' — ввод суммы
+//   counter        — ручной счётчик (+/−) для того, чего нет на карте
+//   manualComplete — пункт отмечается целиком кнопкой «Отметить пройденным» (суммы сбыта и т.п.)
 //   note           — как выполнить (RU)
 //   gap            — чего не хватает в данных (идёт в сноску «Нужна информация»)
 //
@@ -94,17 +95,17 @@ export const ITEMS = [
   },
   {
     id: 'tasks.fenceNarcotics', section: 'tasks', name: 'Сбыт наркотиков', nameEn: 'Narcotics Fenced',
-    weight: 2, target: 100000, counter: 'money', relatedCategories: ['29082'],
+    weight: 2, target: 100000, manualComplete: true, relatedCategories: ['29082'],
     note: 'Наркотики — в операциях банд и в кокаиновых фламинго. Продавать любому скупщику.'
   },
   {
     id: 'tasks.fenceJewelry', section: 'tasks', name: 'Сбыт драгоценностей', nameEn: 'Jewelry Fenced',
-    weight: 2, target: 100000, counter: 'money', relatedCategories: ['29082'],
+    weight: 2, target: 100000, manualComplete: true, relatedCategories: ['29082'],
     note: 'Драгоценности — из ювелирных магазинов. Ограбление всех ювелирных с запасом закрывает пункт.'
   },
   {
     id: 'tasks.fenceBills', section: 'tasks', name: 'Сбыт меченых купюр', nameEn: 'Marked Bills Fenced',
-    weight: 2, target: 250000, counter: 'money', relatedCategories: ['29082'],
+    weight: 2, target: 250000, manualComplete: true, relatedCategories: ['29082'],
     note: 'Меченые купюры — из банков и Payday Loans, сбыт возможен после Dye Pack Jammer (Credit Check). Больше всех платит Yasmani в Вайс-Сити.'
   },
   {
@@ -114,7 +115,7 @@ export const ITEMS = [
   },
   {
     id: 'tasks.fenceVehicles', section: 'tasks', name: 'Сбыт транспорта', nameEn: 'Vehicles Fenced',
-    weight: 2, target: 200000, counter: 'money', relatedCategories: ['29096', '29097', '29029'],
+    weight: 2, target: 200000, manualComplete: true, relatedCategories: ['29096', '29097', '29029'],
     note: 'С миссии Moses (глава 2) — машины без трекера в гараж Moses в Port Gellhorn. С главы 3 — машины со стандартным трекером в любой Pay \'n\' Spray. Быстрее всего — список Randy (от $35 000 за машину).'
   },
 
@@ -389,7 +390,7 @@ export const TROPHIES = [
   { id: 't.truthOutThere', name: 'The Truth Is Out There', grade: 'bronze', hidden: true, desc: '«Что это сейчас было?» — странное событие.', progress: { type: 'manual' }, gap: 'Условие и место события не подтверждены.' },
   { id: 't.tenPin', name: 'Ten Pin', grade: 'bronze', hidden: true, desc: 'Сбить людей ударом из транспорта (melee drive-by).', progress: { type: 'manual' }, gap: 'Точное условие не подтверждено.' },
   { id: 't.dimeOnDollar', name: 'Dime on the Dollar', grade: 'bronze', desc: 'Отмыть $250 000 мечеными купюрами через контакты.', progress: { type: 'item', item: 'tasks.fenceBills', target: 250000 }, relatedCategories: ['29082'] },
-  { id: 't.treatYoSelf', name: 'Treat Yo Self', grade: 'bronze', desc: 'Потратить $100 000 в магазинах.', tip: 'Быстрее всего — оружие, тюнинг и тату.', progress: { type: 'counter', target: 100000, money: true } },
+  { id: 't.treatYoSelf', name: 'Treat Yo Self', grade: 'bronze', desc: 'Потратить $100 000 в магазинах.', tip: 'Быстрее всего — оружие, тюнинг и тату.', progress: { type: 'manual' } },
   { id: 't.littleBoxes', name: 'Little Boxes', grade: 'bronze', desc: 'Купить все гаражи.', tip: '8 гаражей в приложении Vice City Real Estate (после Daily Driver), ~$160 000.', progress: { type: 'categories', categories: ['29062'], target: 8 } },
   { id: 't.onTheSpot', name: 'On the Spot', grade: 'bronze', desc: 'Зарегистрировать 10 машин в приложении Scooter Bros.', tip: 'Гараж Моисея в Port Gellhorn, с главы 3 — любой Pay \'n\' Spray.', relatedCategories: ['29097', '29029'], progress: { type: 'counter', target: 10 } }
 ];
