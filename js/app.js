@@ -81,6 +81,7 @@ const app = {
   addPinMode: false,
   pendingPin: null,
   expanded: new Set(), // раскрытые пункты/трофеи в списках
+  showDoneSections: new Set(), // разделы 100%, где показаны пройденные пункты
   activeCategories: new Set(),
   hints: CATEGORY_HINTS
 };

@@ -3,7 +3,6 @@ import { h, spriteIcon, fmtNum, fmtMoney, pct } from '../util.js';
 
 export function renderChecklist(app, panel) {
   const { store, progress, progressData } = app;
-  const showDone = store.settings.showCompleted;
   const o = progress.overall();
 
   panel.innerHTML = '';
@@ -16,17 +15,27 @@ export function renderChecklist(app, panel) {
         h('div.checklist-hint', null, 'ⓘ — для пункта не хватает данных (координат или списка).')))
   );
 
-  let hiddenCount = 0;
+  // В каждом разделе пройденные пункты скрыты; кнопка внизу раздела показывает их.
+  // Раскрытый пункт остаётся на месте, даже если его только что отметили.
   for (const sec of progressData.sections) {
     const items = progressData.items.filter((it) => it.section === sec.id);
-    const visible = items.filter((it) => showDone || !progress.itemComplete(it) || app.expanded.has(it.id));
-    hiddenCount += items.length - visible.length;
-    if (!visible.length) continue;
-    panel.append(h('h3.check-group-title', null, `${sec.name} · ${sec.weight}%`));
+    const doneItems = items.filter((it) => progress.itemComplete(it) && !app.expanded.has(it.id));
+    const showSecDone = app.showDoneSections.has(sec.id);
+    const visible = items.filter((it) => showSecDone || !doneItems.includes(it));
+    const doneCount = items.filter((it) => progress.itemComplete(it)).length;
+    panel.append(h('h3.check-group-title', null, `${sec.name} · ${sec.weight}% · ${doneCount}/${items.length}`));
+    if (!visible.length) panel.append(h('p.list-footnote', null, 'Все пункты раздела пройдены 🎉'));
     visible.forEach((it) => panel.append(renderItem(app, it)));
-  }
-  if (hiddenCount) {
-    panel.append(h('p.list-footnote', null, `Скрыто выполненных пунктов: ${hiddenCount}. Включите «Показывать выполненные» вверху, чтобы увидеть их.`));
+    if (doneItems.length) {
+      panel.append(h('button.show-done-btn', {
+        type: 'button',
+        onclick: () => {
+          if (showSecDone) app.showDoneSections.delete(sec.id);
+          else app.showDoneSections.add(sec.id);
+          app.rerender();
+        }
+      }, showSecDone ? `Скрыть пройденные (${doneItems.length})` : `Показать пройденные (${doneItems.length})`));
+    }
   }
 }
 

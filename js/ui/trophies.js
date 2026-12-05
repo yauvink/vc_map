@@ -49,7 +49,9 @@ export function renderTrophies(app, panel) {
 
   let hidden = 0;
   const list = h('div.trophy-list');
-  for (const t of progressData.trophies) {
+  // Полученные — в конец списка (порядок внутри групп сохраняется)
+  const ordered = [...progressData.trophies].sort((a, b) => Number(states.get(a.id).earned) - Number(states.get(b.id).earned));
+  for (const t of ordered) {
     const st = states.get(t.id);
     const targets = progress.trophyMapTargets(t);
     const onMap = targets.categories.length + targets.markers.length > 0;
