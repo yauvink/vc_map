@@ -770,3 +770,94 @@
   font-weight: 700;
   cursor: pointer;
 }
+
+/* ===== Удобство на телефоне ===== */
+/* Без двойного тапа-зума и серой вспышки на кнопках */
+button,
+label,
+summary,
+input,
+select,
+.check-row,
+.cat-toggle,
+.search-item {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Вырез и «полоска» iPhone в режиме приложения на экране «Домой» */
+.sidebar-header {
+  padding-top: calc(10px + env(safe-area-inset-top, 0px));
+}
+
+.tab-panel {
+  padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+}
+
+.map-topbar {
+  top: calc(12px + env(safe-area-inset-top, 0px));
+}
+
+.focus-banner,
+.add-pin-banner {
+  top: calc(62px + env(safe-area-inset-top, 0px));
+}
+
+.toast {
+  top: calc(64px + env(safe-area-inset-top, 0px));
+}
+
+.marker-card {
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  max-height: min(70dvh, 560px);
+}
+
+.map-bottombar {
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+}
+
+.leaflet-bottom.leaflet-left {
+  margin-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@media (max-width: 959px) {
+  /* iOS не приближает страницу при фокусе, если шрифт поля ≥ 16px */
+  #marker-search,
+  .modal-form input,
+  .modal-form textarea {
+    font-size: 16px;
+  }
+
+  /* Крупнее зоны нажатия */
+  .check-row input[type='checkbox'],
+  .toggle-chip input[type='checkbox'] {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+  }
+
+  .ci-list .check-row {
+    padding: 9px 10px;
+  }
+
+  .check-jump-btn {
+    min-height: 34px;
+    padding: 6px 10px;
+    font-size: 12.5px;
+  }
+
+  .preset-btn,
+  .btn-chip {
+    min-height: 34px;
+  }
+
+  .ci-head,
+  .tr-head {
+    padding: 11px 10px;
+  }
+
+  /* Тултип при наведении не нужен на тач-экране */
+  .map-tooltip {
+    display: none !important;
+  }
+}

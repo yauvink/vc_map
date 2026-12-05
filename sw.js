@@ -1,6 +1,6 @@
 // Service worker VC Map: офлайн-работа приложения и кэш просмотренных тайлов карты.
 // VERSION синхронизирована с js/version.js — меняйте через tools/bump-version.sh
-const VERSION = '1.6.0';
+const VERSION = '1.7.0';
 const CACHE_STATIC = `vcmap-static-${VERSION}`;
 const CACHE_DATA = 'vcmap-data';
 const CACHE_TILES = 'vcmap-tiles-v1';
@@ -40,8 +40,9 @@ self.addEventListener('install', (event) => {
     const dt = await caches.open(CACHE_DATA);
     await dt.addAll(DATA_FILES);
   })());
-  // Первую установку активируем сразу; обновления ждут подтверждения пользователя
-  if (!self.registration.active) self.skipWaiting();
+  // Новая версия активируется сразу (прогресс в localStorage не зависит от версии),
+  // страница перезагрузится сама — не нужно ловить тост «Обновить»
+  self.skipWaiting();
 });
 
 self.addEventListener('message', (e) => {

@@ -65,6 +65,7 @@ const els = {
 };
 
 const CUSTOM_CAT = { id: '__custom__', name: 'Своя метка', icon: null };
+const canHover = window.matchMedia('(hover: hover) and (pointer: fine)');
 
 // Центральный объект приложения — передаётся в UI-модули
 const app = {
@@ -209,6 +210,7 @@ function initMap() {
       app.selectMarker(marker, cat, isCustom, false);
     },
     onMarkerHover: (marker, cat, pt, done) => {
+      if (!canHover.matches) return;
       if (!marker) {
         els.tooltip.hidden = true;
         return;
@@ -633,6 +635,11 @@ function onStoreChange() {
 async function bootstrap() {
   app.drawer = setupResponsiveDrawer();
   $('app-version').textContent = `v${window.APP_VERSION || '?'}`;
+  const prevVersion = store.settings.appVersion;
+  if (window.APP_VERSION && prevVersion !== window.APP_VERSION) {
+    store.setSetting('appVersion', window.APP_VERSION);
+    if (prevVersion) setTimeout(() => app.toast(`Обновлено до v${window.APP_VERSION}`), 600);
+  }
 
   const [mapData, progressData] = await Promise.all([
     fetch('data/map-data.json').then((r) => r.json()),

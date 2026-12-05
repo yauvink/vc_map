@@ -82,6 +82,8 @@ function renderItem(app, it) {
     } else {
       app.expanded.delete(it.id);
       body.innerHTML = '';
+      // Свернули пройденный пункт — убрать его в «Показать пройденные»
+      if (progress.itemComplete(it) && !app.showDoneSections.has(it.section)) app.rerender();
     }
   });
   return details;

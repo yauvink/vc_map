@@ -153,17 +153,16 @@ export function setupPwa(app) {
     reloading = true;
     location.reload();
   });
-  navigator.serviceWorker.register('./sw.js').then((reg) => {
-    const offerUpdate = (worker) => {
-      app.toast('Доступна новая версия приложения', () => worker.postMessage('skipWaiting'), 'Обновить');
-    };
-    if (reg.waiting && navigator.serviceWorker.controller) offerUpdate(reg.waiting);
+  navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
+    // Застрявшую в ожидании версию (из старых сборок) активируем сразу
+    if (reg.waiting) reg.waiting.postMessage('skipWaiting');
     reg.addEventListener('updatefound', () => {
       const w = reg.installing;
       w?.addEventListener('statechange', () => {
-        if (w.state === 'installed' && navigator.serviceWorker.controller) offerUpdate(w);
+        if (w.state === 'installed' && reg.waiting) reg.waiting.postMessage('skipWaiting');
       });
     });
+    reg.update().catch(() => {});
     // Проверять обновления при возвращении в приложение
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') reg.update().catch(() => {});
