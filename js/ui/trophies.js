@@ -2,6 +2,10 @@
 import { h, fmtNum, fmtMoney, pct } from '../util.js';
 import { entryRow } from './checklist.js';
 
+// Кубок, окрашенный целиком в цвет грейда (через currentColor), + зелёная галочка для полученных
+const CUP_SVG = '<svg class="tr-cup-svg" viewBox="0 0 24 24"><path fill="currentColor" d="M6 2.5h12v1.8h3.2v3.1A4.3 4.3 0 0 1 17 11.7h-.3a5.6 5.6 0 0 1-3.5 3.2v2.6h3.3v4H7.5v-4h3.3v-2.6a5.6 5.6 0 0 1-3.5-3.2H7a4.3 4.3 0 0 1-4.2-4.3V4.3H6V2.5zm0 3.7H4.7v1.2a2.4 2.4 0 0 0 1.5 2.2A5.7 5.7 0 0 1 6 8.2v-2zm12 0v2c0 .6-.1 1.1-.2 1.4a2.4 2.4 0 0 0 1.5-2.2V6.2H18z"/><path fill="#fff" fill-opacity=".35" d="M8.2 4.3h2.2v4.8c0 1.2.4 2.2 1 3-1.9-.3-3.2-1.8-3.2-3.8v-4z"/></svg>';
+const CHECK_BADGE = '<span class="tr-cup-check"><svg viewBox="0 0 12 12"><path d="M2.6 6.3l2.2 2.2 4.6-4.8" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
+
 const GRADES = [
   { id: 'platinum', label: 'Платина' },
   { id: 'gold', label: 'Золото' },
@@ -82,7 +86,7 @@ function renderTrophy(app, t, st, targets) {
   const nameEl = h('span.tr-name', { class: `tr-name${spoiler ? ' spoiler' : ''}` }, t.name);
   const descEl = h('span.tr-desc', { class: `tr-desc${spoiler ? ' spoiler' : ''}` }, t.desc);
   details.append(h('summary.tr-head', null,
-    h('span.tr-cup', { 'aria-hidden': 'true' }, st.earned ? '✓' : '🏆'),
+    h('span.tr-cup', { 'aria-hidden': 'true', html: CUP_SVG + (st.earned ? CHECK_BADGE : '') }),
     h('div.tr-main', null,
       h('div.tr-title-row', null, nameEl, t.hidden ? h('span.tr-tag', null, 'скрытый') : null, t.gap ? h('span.gap-badge', { title: 'Не хватает данных' }, 'ⓘ') : null),
       descEl,
