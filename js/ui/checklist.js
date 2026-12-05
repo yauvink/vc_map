@@ -1,4 +1,4 @@
-// Вкладка «100%»: разделы → пункты с прогрессом, подпунктами, точками и счётчиками
+// Вкладка «100%»: разделы → пункты с прогрессом, подпунктами, точками и кнопкой «Отметить пройденным»
 import { h, spriteIcon, fmtNum, fmtMoney, pct } from '../util.js';
 
 export function renderChecklist(app, panel) {
@@ -34,11 +34,13 @@ function renderItem(app, it) {
   const { progress, store } = app;
   const count = progress.itemCount(it);
   const complete = count >= it.target;
-  const money = Boolean(it.manualComplete);
-  const fmt = money ? fmtMoney : fmtNum;
-  const countText = it.manualComplete
-    ? (complete ? `Выполнено · ${fmtMoney(it.target)}` : `Цель: ${fmtMoney(it.target)}`)
-    : `${fmt(count)} / ${fmt(it.target)}${it.total && it.total !== it.target ? ` (из ${fmtNum(it.total)})` : ''}`;
+  const binary = it.manualComplete && !it.mapCategories?.length && !count;
+  const goal = it.money ? fmtMoney(it.target) : `${fmtNum(it.target)}${it.total && it.total !== it.target ? ` из ${fmtNum(it.total)}` : ''}`;
+  const countText = complete && it.manualComplete && !it.mapCategories?.length
+    ? `Выполнено · ${goal}`
+    : binary
+      ? `Цель: ${goal}`
+      : `${fmtNum(count)} / ${fmtNum(it.target)}${it.total && it.total !== it.target ? ` (из ${fmtNum(it.total)})` : ''}`;
 
   const details = h('details.ci', {
     class: `ci${complete ? ' is-done' : ''}`,
@@ -80,7 +82,6 @@ function fillItemBody(app, it, body) {
   const { progress, store } = app;
   const showDone = store.settings.showCompleted;
   const b = progress.itemBreakdown(it);
-  const money = false;
 
   if (it.nameEn) body.append(h('div.ci-en', null, `В игре: ${it.nameEn}`));
   if (it.note) body.append(h('p.ci-note', null, it.note));
@@ -91,8 +92,8 @@ function fillItemBody(app, it, body) {
   if (it.mapCategories?.length) parts.push(`точки на карте: ${fmtNum(b.markers)} из ${fmtNum(it.mapTotal)}`);
   if (it.entries?.length) parts.push(`отмечено: ${b.entries} из ${it.entries.length}`);
   if (b.custom) parts.push(`свои метки: ${b.custom}`);
-  if (it.counter) parts.push(`вручную: ${money ? fmtMoney(b.manual) : fmtNum(b.manual)}`);
-  if (parts.length > 1) body.append(h('div.ci-breakdown', null, parts.join(' · ')));
+  if (b.manualDone) parts.push('пункт отмечен пройденным');
+  if (parts.length > 1 || b.manualDone) body.append(h('div.ci-breakdown', null, parts.join(' · ')));
 
   // Пункт целиком: одна кнопка
   if (it.manualComplete) {
@@ -104,8 +105,6 @@ function fillItemBody(app, it, body) {
     }, done ? '✓ Пройдено — снять отметку' : 'Отметить пройденным'));
   }
 
-  // Ручной счётчик
-  if (it.counter) body.append(counterControl(app, it.id, money, it.mapCategories?.length ? 'Найдено вне карты' : 'Счётчик'));
 
   // Кнопки карты
   const cats = it.mapCategories || [];
@@ -225,24 +224,4 @@ function markerRow(app, m, isCustom = false) {
       h('span.check-row-title', null, m[4]),
       note ? h('span.check-row-meta', null, note) : cat ? h('span.check-row-meta', null, cat.name) : null),
     h('button.check-jump-btn', { type: 'button', title: 'Показать на карте', onclick: () => app.openMarkerById(m[0]) }, '→'));
-}
-
-export function counterControl(app, key, money, label) {
-  const { store } = app;
-  const val = store.getCounter(key);
-  const wrap = h('div.counter');
-  wrap.append(h('span.counter-label', null, label));
-  if (money) {
-    const input = h('input.counter-input', { type: 'number', min: 0, step: 1000, inputmode: 'numeric', value: String(val) });
-    input.addEventListener('change', () => store.setCounter(key, input.value));
-    const add = (n) => h('button.counter-btn', { type: 'button', onclick: () => store.setCounter(key, store.getCounter(key) + n) }, `+${fmtNum(n)}`);
-    wrap.append(h('span.counter-money', null, '$', input), add(10000), add(50000));
-  } else {
-    const minus = h('button.counter-btn', { type: 'button', 'aria-label': 'Минус', disabled: val <= 0, onclick: () => store.setCounter(key, store.getCounter(key) - 1) }, '−');
-    const input = h('input.counter-input.counter-input--short', { type: 'number', min: 0, inputmode: 'numeric', value: String(val) });
-    input.addEventListener('change', () => store.setCounter(key, input.value));
-    const plus = h('button.counter-btn', { type: 'button', 'aria-label': 'Плюс', onclick: () => store.setCounter(key, store.getCounter(key) + 1) }, '+');
-    wrap.append(minus, input, plus);
-  }
-  return wrap;
 }

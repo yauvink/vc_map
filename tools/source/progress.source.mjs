@@ -6,13 +6,14 @@
 //   mapCategories  — категории карты, выполненные точки которых засчитываются в пункт
 //   relatedCategories — категории, которые просто полезно показать на карте (не засчитываются)
 //   entries        — именованные подпункты с галочками (миссии, игры…)
-//   counter        — ручной счётчик (+/−) для того, чего нет на карте
-//   manualComplete — пункт отмечается целиком кнопкой «Отметить пройденным» (суммы сбыта и т.п.)
+//   manualComplete — пункт можно отметить целиком кнопкой «Отметить пройденным»
+//                    (для того, что не отслеживается точками на карте полностью)
+//   money          — цель — сумма в долларах (только для отображения)
 //   note           — как выполнить (RU)
 //   gap            — чего не хватает в данных (идёт в сноску «Нужна информация»)
 //
 // Прогресс пункта = выполненные точки mapCategories + отмеченные entries
-//                 + свои метки, привязанные к пункту + ручной счётчик.
+//                 + свои метки, привязанные к пункту; «Отметить пройденным» засчитывает пункт целиком.
 
 export const SECTIONS = [
   { id: 'story', name: 'Сюжет', nameEn: 'Story Completion', weight: 50 },
@@ -55,7 +56,7 @@ export const ITEMS = [
   // ===== Задания (27%) =====
   {
     id: 'tasks.optional', section: 'tasks', name: 'Необязательные задания', nameEn: 'Optional Tasks',
-    weight: 6, target: 100, counter: true,
+    weight: 6, target: 100, manualComplete: true,
     note: 'Побочные миссии и квесты (фиолетовые иконки и чёрные с розовыми буквами). Считаются доставки для Moses и Randy, лаборатории Tyrone, рыбалка с Cal, Strangers & Freaks и каждая медитация. Их несколько сотен — 100 наберутся сами.'
   },
   {
@@ -68,10 +69,10 @@ export const ITEMS = [
   },
   {
     id: 'tasks.bankJobs', section: 'tasks', name: 'Ограбления банков', nameEn: 'Bank Jobs Fully Completed',
-    weight: 2, target: 22, total: 22, counter: true,
+    weight: 2, target: 22, total: 22, manualComplete: true,
     mapCategories: ['29022', '29023'],
     note: 'После миссии Credit Check (глава 3). Малые банки: касса + сейф. 8 крупных банков ещё и с хранилищем (см. «Хранилища»). Фильтр в игре: Map > Robberies > Bank Jobs.',
-    gap: 'На карте 18 банков (10 малых + 8 крупных) из 22 — нет координат ещё 4 банков. Пока их можно засчитать ручным счётчиком или своей меткой.'
+    gap: 'На карте 18 банков (10 малых + 8 крупных) из 22 — нет координат ещё 4 банков. Пока ставьте свои метки или отметьте пункт целиком кнопкой.'
   },
   {
     id: 'tasks.payday', section: 'tasks', name: 'Микрозаймы (Payday Loans)', nameEn: 'Payday Loan Jobs Fully Completed',
@@ -81,7 +82,7 @@ export const ITEMS = [
   },
   {
     id: 'tasks.smash', section: 'tasks', name: "Smash 'N' Grab (ломбарды и ювелирные)", nameEn: "Smash 'N' Grabs Fully Completed",
-    weight: 2, target: 34, total: 35, counter: true,
+    weight: 2, target: 34, total: 35, manualComplete: true,
     mapCategories: ['29027', '29025', '29026'],
     note: 'Ломбарды — после Coffee Break (глава 2), ювелирные — после Yasmani\'s Jewelry Jobs (глава 3). Обязательно вскрыть сейф в подсобке, а не только витрины.',
     gap: 'На карте 29 точек (13 ломбардов + 16 ювелирных) из 35 — нет координат 6 магазинов.'
@@ -95,54 +96,54 @@ export const ITEMS = [
   },
   {
     id: 'tasks.fenceNarcotics', section: 'tasks', name: 'Сбыт наркотиков', nameEn: 'Narcotics Fenced',
-    weight: 2, target: 100000, manualComplete: true, relatedCategories: ['29082'],
+    weight: 2, target: 100000, manualComplete: true, money: true, relatedCategories: ['29082'],
     note: 'Наркотики — в операциях банд и в кокаиновых фламинго. Продавать любому скупщику.'
   },
   {
     id: 'tasks.fenceJewelry', section: 'tasks', name: 'Сбыт драгоценностей', nameEn: 'Jewelry Fenced',
-    weight: 2, target: 100000, manualComplete: true, relatedCategories: ['29082'],
+    weight: 2, target: 100000, manualComplete: true, money: true, relatedCategories: ['29082'],
     note: 'Драгоценности — из ювелирных магазинов. Ограбление всех ювелирных с запасом закрывает пункт.'
   },
   {
     id: 'tasks.fenceBills', section: 'tasks', name: 'Сбыт меченых купюр', nameEn: 'Marked Bills Fenced',
-    weight: 2, target: 250000, manualComplete: true, relatedCategories: ['29082'],
+    weight: 2, target: 250000, manualComplete: true, money: true, relatedCategories: ['29082'],
     note: 'Меченые купюры — из банков и Payday Loans, сбыт возможен после Dye Pack Jammer (Credit Check). Больше всех платит Yasmani в Вайс-Сити.'
   },
   {
     id: 'tasks.vaults', section: 'tasks', name: 'Хранилища банков', nameEn: 'Vaults Hit',
-    weight: 2, target: 8, total: 8, counter: true, relatedCategories: ['29023'],
+    weight: 2, target: 8, total: 8, manualComplete: true, relatedCategories: ['29023'],
     note: 'Хранилище есть в каждом из 8 крупных банков. Открывается побочной миссией That\'s Where The Money Is... (глава 4): следуйте за инкассатором до банка и заходите, пока хранилище открыто. Всегда 4 звезды — уходите на быстром мотоцикле.'
   },
   {
     id: 'tasks.fenceVehicles', section: 'tasks', name: 'Сбыт транспорта', nameEn: 'Vehicles Fenced',
-    weight: 2, target: 200000, manualComplete: true, relatedCategories: ['29096', '29097', '29029'],
+    weight: 2, target: 200000, manualComplete: true, money: true, relatedCategories: ['29096', '29097', '29029'],
     note: 'С миссии Moses (глава 2) — машины без трекера в гараж Moses в Port Gellhorn. С главы 3 — машины со стандартным трекером в любой Pay \'n\' Spray. Быстрее всего — список Randy (от $35 000 за машину).'
   },
 
   // ===== Исследование и активности (20%) =====
   {
     id: 'exp.kenton', section: 'exploration', name: 'Сеты Кентона (сокровища)', nameEn: 'Kenton Sets Completed',
-    weight: 1, target: 5, total: 7, counter: true, relatedCategories: ['29082'],
+    weight: 1, target: 5, total: 7, manualComplete: true, relatedCategories: ['29082'],
     note: 'Квест Kenton Rees (иконка KR в Key Lento) после Island Dreams. Фиолетовые сундуки у затонувших кораблей: нырнуть, откопать металлоискателем, отнести Кентону. Для «Подводных находок» нужны все 7.',
     gap: 'Нет координат 7 кораблекрушений / сундуков Кентона (на карте есть только сам Кентон в категории «Скупщик / Контакт»).'
   },
   {
     id: 'exp.cardSets', section: 'exploration', name: 'Сеты коллекционных карточек', nameEn: 'Collectible Card Sets Found',
-    weight: 1, target: 15, total: 18, counter: true,
+    weight: 1, target: 15, total: 18, manualComplete: true,
     relatedCategories: ['29112', '29113', '29114'],
-    note: '480 карточек в 18 сетах (по 18–36 штук). Отмечайте найденные карточки на карте, а собранные сеты — счётчиком. Прогресс: Progress > Collections > Collectible Cards.',
+    note: '480 карточек в 18 сетах (по 18–36 штук). Отмечайте найденные карточки на карте; когда соберёте 15 сетов — отметьте пункт пройденным. Прогресс: Progress > Collections > Collectible Cards.',
     gap: 'На карте есть только 3 сета из 18 (Jack of Hearts 36, Delights 18, Nine1Nine 36 = 90 карточек из 480). Нужны координаты и названия остальных 15 сетов.'
   },
   {
     id: 'exp.waink', section: 'exploration', name: 'Локации WAiNK', nameEn: 'WAiNK Locations Scanned',
-    weight: 1, target: 100, total: 100, counter: true,
+    weight: 1, target: 100, total: 100, manualComplete: true,
     mapCategories: ['29065', '29066', '29067'],
     note: 'Достопримечательности, диковинки, скульптуры и теги No Flusher — сканировать приложением WAiNK на телефоне. Игра подсказывает, когда точка рядом.',
-    gap: 'На карте 89 точек (31 достопримечательность + 35 диковинок + 23 скульптуры). Нет координат тегов «No Flusher» — минимум 11 точек до 100. Найденные вне карты добавляйте счётчиком.'
+    gap: 'На карте 89 точек (31 достопримечательность + 35 диковинок + 23 скульптуры). Нет координат тегов «No Flusher» — минимум 11 точек до 100. Найденные вне карты — своими метками, либо отметьте пункт пройденным.'
   },
   {
     id: 'exp.underwater', section: 'exploration', name: 'Подводные находки', nameEn: 'Underwater Discoveries Found',
-    weight: 1, target: 33, total: 33, counter: true,
+    weight: 1, target: 33, total: 33, manualComplete: true,
     note: 'Это затонувшие корабли из квеста Кентона — все 7 сетов Кентона закрывают пункт.',
     gap: 'Нет координат 33 подводных находок.'
   },
@@ -155,25 +156,25 @@ export const ITEMS = [
   },
   {
     id: 'exp.meditation', section: 'exploration', name: 'Места для медитации', nameEn: 'Meditation Spots Completed',
-    weight: 1, target: 15, total: 18, counter: true,
+    weight: 1, target: 15, total: 18, manualComplete: true,
     note: '10 мест; медитация вдвоём (Джейсон + Люсия) считается дважды — всего 18. Не пропустите медитацию Люсии на балконе в главе 1 (утро после Down to Earth).',
     gap: 'Нет координат 10 мест для медитации.'
   },
   {
     id: 'exp.flamingos', section: 'exploration', name: 'Кокаиновые фламинго', nameEn: 'Cocaine Flamingos Destroyed',
-    weight: 1, target: 100, total: 125, counter: true,
+    weight: 1, target: 100, total: 125, manualComplete: true,
     note: 'Розовые садовые фламинго с ЧЁРНО-БЕЛЫМ клювом (обычные — с жёлто-чёрным). Выстрелить — выпадет пакет кокаина (пригодится для сбыта наркотиков).',
     gap: 'Нет координат 125 кокаиновых фламинго.'
   },
   {
     id: 'exp.playlists', section: 'exploration', name: 'Уникальные плейлисты', nameEn: 'Unique Playlists Completed',
-    weight: 1, target: 2, total: 2, counter: true, relatedCategories: ['29143'],
-    note: 'Открываются сканированием определённых постеров. Отмечайте постеры на карте, а готовые плейлисты — счётчиком.',
+    weight: 1, target: 2, total: 2, manualComplete: true, relatedCategories: ['29143'],
+    note: 'Открываются сканированием определённых постеров. Отмечайте постеры на карте; когда оба плейлиста готовы — отметьте пункт пройденным.',
     gap: 'На карте 7 постеров для 2 плейлистов — не указано, сколько постеров нужно на каждый плейлист.'
   },
   {
     id: 'exp.styles', section: 'exploration', name: 'Открытые стили', nameEn: 'Discovered Styles',
-    weight: 1, target: 70, total: 79, counter: true, relatedCategories: ['29133', '29134', '29135', '29136', '29137', '29138', '29139', '29140', '29141'],
+    weight: 1, target: 70, total: 79, manualComplete: true, relatedCategories: ['29133', '29134', '29135', '29136', '29137', '29138', '29139', '29140', '29141'],
     note: '79 стилей: 13 журнальных тату Джейсона, 15 — Люсии, 17 прочих (сканировать WAiNK) + 34 люксовых часов (золотая иконка, обычно в операциях банд). Любые 70.',
     gap: 'Нет координат 45 журнальных тату и 34 люксовых часов.'
   },
@@ -191,7 +192,7 @@ export const ITEMS = [
   },
   {
     id: 'exp.shooting', section: 'exploration', name: 'Золото в тирах', nameEn: 'Shooting Range Gold Medals',
-    weight: 1, target: 42, total: 42, counter: true, relatedCategories: ['29017'],
+    weight: 1, target: 42, total: 42, manualComplete: true, relatedCategories: ['29017'],
     note: 'Griffin Shooting Range (18 золотых) и Rodgers Ranch (24). Купите Waiver Pass за $5 у продавца — испытания появятся на карте тира.'
   },
   {
@@ -207,7 +208,7 @@ export const ITEMS = [
   },
   {
     id: 'exp.pool', section: 'exploration', name: 'Соперники в бильярде', nameEn: 'Pool Opponents Defeated',
-    weight: 1, target: 5, total: 7, counter: true, relatedCategories: ['29061'],
+    weight: 1, target: 5, total: 7, manualComplete: true, relatedCategories: ['29061'],
     note: 'Соперники ждут в определённых барах, тавернах и кафе. Обыграть любых 5 из 7.',
     gap: 'На карте 17 бильярдных столов — неизвестно, у каких 7 сидят соперники.'
   },
@@ -237,13 +238,13 @@ export const ITEMS = [
   },
   {
     id: 'exp.challenges', section: 'exploration', name: 'Испытания', nameEn: 'Challenges Completed',
-    weight: 1, target: 70, total: 80, counter: true,
+    weight: 1, target: 70, total: 80, manualComplete: true,
     note: '80 испытаний в 8 категориях по 10, доступны с начала. Многие выполнятся сами — оставьте на конец. Progress > Challenges.',
-    gap: 'Нет списка 80 испытаний (названия и условия) — пока только счётчик.'
+    gap: 'Нет списка 80 испытаний (названия и условия) — пункт отмечается целиком.'
   },
   {
     id: 'exp.bret', section: 'exploration', name: 'Охотничьи колоды Брета', nameEn: "Bret's Target Decks",
-    weight: 1, target: 15, total: 15, counter: true,
+    weight: 1, target: 15, total: 15, manualComplete: true,
     note: 'Только Джейсон. После Coffee Break (глава 2) Брет пишет — квест Veteran Hunted в Lummox County. Фиолетовые зоны охоты, нужные животные привозить Брету.',
     gap: 'Нет координат 15 охотничьих зон и списка животных для колод Брета.'
   },
@@ -251,17 +252,17 @@ export const ITEMS = [
   // ===== Открытия (3%) =====
   {
     id: 'disc.vehicles', section: 'discovery', name: 'Отсканированные модели транспорта', nameEn: 'Base Model Vehicles Scanned',
-    weight: 1, target: 200, total: 277, counter: true,
+    weight: 1, target: 200, total: 277, manualComplete: true,
     note: 'Сканируйте транспорт приложением WAiNK, включая лодки и авиацию. Редкий транспорт (Standout) не считается. Progress > Vehicles.'
   },
   {
     id: 'disc.weapons', section: 'discovery', name: 'Стандартное оружие', nameEn: 'Standard Issue Weapons Found',
-    weight: 1, target: 50, total: 66, counter: true, relatedCategories: ['29041'],
+    weight: 1, target: 50, total: 66, manualComplete: true, relatedCategories: ['29041'],
     note: 'Достаточно один раз подержать оружие. Ammu-Nation с пометкой «Expanded» продают полный ассортимент.'
   },
   {
     id: 'disc.animals', section: 'discovery', name: 'Изученные животные', nameEn: 'Animals Studied',
-    weight: 1, target: 100, total: 255, counter: true,
+    weight: 1, target: 100, total: 255, manualComplete: true,
     note: 'Бинокль → навести на животное → удерживать кнопку. Каждая порода собак и кошек считается отдельно, рыбы и птицы тоже.'
   }
 ];
@@ -274,7 +275,6 @@ export const ITEMS = [
 //   { type: 'eachCategory', categories }     — хотя бы одна выполненная точка в каждой категории
 //   { type: 'markers', markers }             — все указанные точки выполнены
 //   { type: 'list', entries }                — свои подпункты трофея с галочками
-//   { type: 'counter', target }              — ручной счётчик трофея
 //   { type: 'manual' }                       — просто галочка
 //   { type: 'percent100' } / { type: 'allTrophies' }
 export const TROPHIES = [
@@ -310,8 +310,8 @@ export const TROPHIES = [
   { id: 't.shootist', name: 'The Shootist', grade: 'silver', desc: 'Получить золото во всех испытаниях тира.', tip: '42 золотых медали в двух тирах.', progress: { type: 'item', item: 'exp.shooting', target: 42 } },
   {
     id: 't.topFun', name: 'Top Fun', grade: 'bronze', desc: 'Выиграть гонку дронов Top Fun в каждой локации.',
-    tip: 'По одной победе в каждой из 14 локаций.', relatedCategories: ['29142'], progress: { type: 'counter', target: 14 },
-    gap: 'Точки дронов на карте — это 42 заезда, без группировки по 14 локациям. Поэтому трофей считается ручным счётчиком.'
+    tip: 'По одной победе в каждой из 14 локаций.', relatedCategories: ['29142'], progress: { type: 'manual' },
+    gap: 'Точки дронов на карте — это 42 заезда без группировки по 14 локациям, поэтому трофей отмечается вручную.'
   },
   { id: 't.earnCash', name: 'Earn Cash, Not Kudos', grade: 'bronze', desc: 'Выиграть 20 разных гонок.', tip: 'Из 40 уникальных гонок.', progress: { type: 'item', item: 'exp.races', target: 20 } },
   {
@@ -334,16 +334,16 @@ export const TROPHIES = [
   { id: 't.noBoatAccident', name: 'This Was No Boat Accident', grade: 'bronze', hidden: true, desc: 'Выполнить финальное задание для Кентона.', tip: 'Сокровища с 7 кораблекрушений.', progress: { type: 'item', item: 'exp.kenton', target: 7 }, relatedCategories: ['29082'] },
   {
     id: 't.loneRider', name: 'The Lone Rider', grade: 'bronze', hidden: true, desc: 'Выполнить финальное задание для Билли.',
-    tip: '5 заданий в Thrillbilly Mud Club (Kelly County) после Coffee Break, последнее — Hometown Heroes.', relatedCategories: ['29086'], progress: { type: 'counter', target: 5 }
+    tip: '5 заданий в Thrillbilly Mud Club (Kelly County) после Coffee Break, последнее — Hometown Heroes.', relatedCategories: ['29086'], progress: { type: 'manual' }
   },
   {
     id: 't.strangers', name: 'Strangers & Freaks', grade: 'silver', desc: 'Пройти 8 цепочек заданий незнакомцев по всей Леониде.',
-    tip: 'Считаются Kirk, Kyle, Yago, Pilot Pete. НЕ считаются Moses, Tyrone, Yasmani, Andy, Billy, Eddie.', progress: { type: 'counter', target: 8 },
+    tip: 'Считаются Kirk, Kyle, Yago, Pilot Pete. НЕ считаются Moses, Tyrone, Yasmani, Andy, Billy, Eddie.', progress: { type: 'manual' },
     gap: 'Неизвестен полный список подходящих цепочек незнакомцев (подтверждены 4 из 8) и их координаты.'
   },
   {
     id: 't.supplyDemand', name: 'Supply & Demand', grade: 'bronze', hidden: true, desc: 'Выполнить финальное задание для Рэнди.',
-    tip: 'Доставить 16 спорткаров из списка Рэнди в его гараж (запад Вайс-Сити).', relatedCategories: ['29096'], progress: { type: 'counter', target: 16 },
+    tip: 'Доставить 16 спорткаров из списка Рэнди в его гараж (запад Вайс-Сити).', relatedCategories: ['29096'], progress: { type: 'manual' },
     gap: 'На карте 9 точек «Машины Рэнди», а машин в списке 16 — нет полного списка машин и мест их появления.'
   },
   {
@@ -392,5 +392,5 @@ export const TROPHIES = [
   { id: 't.dimeOnDollar', name: 'Dime on the Dollar', grade: 'bronze', desc: 'Отмыть $250 000 мечеными купюрами через контакты.', progress: { type: 'item', item: 'tasks.fenceBills', target: 250000 }, relatedCategories: ['29082'] },
   { id: 't.treatYoSelf', name: 'Treat Yo Self', grade: 'bronze', desc: 'Потратить $100 000 в магазинах.', tip: 'Быстрее всего — оружие, тюнинг и тату.', progress: { type: 'manual' } },
   { id: 't.littleBoxes', name: 'Little Boxes', grade: 'bronze', desc: 'Купить все гаражи.', tip: '8 гаражей в приложении Vice City Real Estate (после Daily Driver), ~$160 000.', progress: { type: 'categories', categories: ['29062'], target: 8 } },
-  { id: 't.onTheSpot', name: 'On the Spot', grade: 'bronze', desc: 'Зарегистрировать 10 машин в приложении Scooter Bros.', tip: 'Гараж Моисея в Port Gellhorn, с главы 3 — любой Pay \'n\' Spray.', relatedCategories: ['29097', '29029'], progress: { type: 'counter', target: 10 } }
+  { id: 't.onTheSpot', name: 'On the Spot', grade: 'bronze', desc: 'Зарегистрировать 10 машин в приложении Scooter Bros.', tip: 'Гараж Моисея в Port Gellhorn, с главы 3 — любой Pay \'n\' Spray.', relatedCategories: ['29097', '29029'], progress: { type: 'manual' } }
 ];

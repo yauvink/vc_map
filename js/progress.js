@@ -68,11 +68,6 @@ export class Progress {
   // ===== Пункты чек-листа =====
   itemBreakdown(item) {
     const done = this.s.done;
-    // Пункт, который отмечается целиком (суммы сбыта)
-    if (item.manualComplete) {
-      const total = done[item.id] ? item.target : 0;
-      return { markers: 0, entries: 0, custom: 0, manual: total, total };
-    }
     let markers = 0;
     for (const c of item.mapCategories || []) {
       for (const m of this.markersByCat.get(c) || []) if (done[m[0]]) markers++;
@@ -81,8 +76,10 @@ export class Progress {
     for (const e of item.entries || []) if (done[e.id]) entries++;
     let custom = 0;
     for (const c of this.s.custom) if (c.itemId === item.id && done[c.id]) custom++;
-    const manual = Number(this.s.counters[item.id]) || 0;
-    return { markers, entries, custom, manual, total: markers + entries + custom + manual };
+    const base = markers + entries + custom;
+    // «Отметить пройденным» засчитывает пункт целиком
+    const manualDone = Boolean(item.manualComplete && done[item.id]);
+    return { markers, entries, custom, manualDone, total: manualDone ? Math.max(base, item.target) : base };
   }
 
   itemCount(item) {
@@ -132,8 +129,13 @@ export class Progress {
         cur = this.isDone(p.entry) ? 1 : 0; target = 1; break;
       case 'item': {
         const it = this.itemById.get(p.item);
-        if (it?.manualComplete) { cur = this.itemComplete(it) ? 1 : 0; target = 1; break; }
-        cur = it ? this.itemCount(it) : 0; target = p.target ?? it?.target ?? 1;
+        const need = p.target ?? it?.target ?? 1;
+        // Пункт без точек на карте: прогресс «да/нет»
+        if (it?.manualComplete && !it.mapCategories?.length) {
+          if (need <= it.target) { cur = this.itemComplete(it) ? 1 : 0; target = 1; }
+          break; // трофею нужно больше, чем пункту — отмечается вручную
+        }
+        cur = it ? this.itemCount(it) : 0; target = need;
         break;
       }
       case 'categories':
@@ -146,8 +148,6 @@ export class Progress {
         cur = p.markers.filter((id) => this.isDone(id)).length; target = p.markers.length; break;
       case 'list':
         cur = p.entries.filter((e) => this.isDone(e.id)).length; target = p.entries.length; break;
-      case 'counter':
-        cur = Number(this.s.counters[`trophy:${t.id}`]) || 0; target = p.target; money = Boolean(p.money); break;
       case 'percent100': {
         const items = this.data.items;
         cur = items.filter((it) => this.itemComplete(it)).length; target = items.length; break;

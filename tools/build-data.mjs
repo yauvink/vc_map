@@ -112,7 +112,7 @@ const items = ITEMS.map((it) => {
   const mapTotal = (it.mapCategories || []).reduce((a, c) => a + (countByCat[c] || 0), 0);
   const out = { ...it, mapTotal };
   if (it.gap) gaps.push({ kind: 'item', id: it.id, name: it.name, text: it.gap });
-  if (mapTotal && !it.counter && mapTotal < it.target) {
+  if (mapTotal && !it.manualComplete && mapTotal < it.target) {
     warn.push(`${it.id}: на карте ${mapTotal} < цели ${it.target}, а ручного счётчика нет`);
   }
   return out;

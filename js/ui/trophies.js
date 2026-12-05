@@ -1,6 +1,6 @@
 // Вкладка «Трофеи»: 55 трофеев PS5 с автопрогрессом от карты и чек-листа
 import { h, fmtNum, fmtMoney, pct } from '../util.js';
-import { entryRow, counterControl } from './checklist.js';
+import { entryRow } from './checklist.js';
 
 const GRADES = [
   { id: 'platinum', label: 'Платина' },
@@ -115,8 +115,6 @@ function renderTrophy(app, t, st, targets) {
       const listEl = h('div.ci-list');
       p.entries.forEach((e) => listEl.append(entryRow(app, e)));
       body.append(listEl);
-    } else if (p.type === 'counter') {
-      body.append(counterControl(app, `trophy:${t.id}`, Boolean(p.money), 'Прогресс'));
     } else if (p.type === 'eachCategory') {
       const listEl = h('div.ci-list');
       p.categories.forEach((c) => {

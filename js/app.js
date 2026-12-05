@@ -156,8 +156,10 @@ function setupResponsiveDrawer() {
 
   drawerOpenBtn.addEventListener('click', openDrawer);
   drawerCloseBtn.addEventListener('click', closeDrawer);
+  // Закрывать только по тапу на фон. composedPath() считается в момент клика, поэтому кнопка,
+  // которую обработчик успел удалить из DOM при перерисовке списка, не считается «кликом мимо».
   drawer.addEventListener('click', (e) => {
-    if (mobileMq.matches && !sheet.contains(e.target)) closeDrawer();
+    if (mobileMq.matches && !e.composedPath().includes(sheet)) closeDrawer();
   });
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
@@ -396,7 +398,7 @@ function fillItemSelect(select, value) {
   for (const sec of app.progressData.sections) {
     const og = h('optgroup', { label: sec.name });
     app.progressData.items
-      .filter((it) => it.section === sec.id && !it.entries && !it.manualComplete)
+      .filter((it) => it.section === sec.id && !it.entries && !it.money)
       .forEach((it) => {
         const cur = app.progress.itemCount(it);
         og.append(h('option', { value: it.id }, `${it.gap ? 'ⓘ ' : ''}${it.name} (${fmtNum(cur)}/${fmtNum(it.target)})`));
@@ -639,15 +641,20 @@ async function bootstrap() {
   app.progressData = progressData;
   app.progress = new Progress(mapData, progressData, store);
 
-  // Миграция v1.3: суммы сбыта стали пунктами «отметить пройденным»
-  progressData.items.filter((it) => it.manualComplete).forEach((it) => {
-    const c = store.getCounter(it.id);
-    if (c >= it.target && !store.isDone(it.id)) store.state.done[it.id] = Date.now();
-    delete store.state.counters[it.id];
-  });
-  if (store.state.counters['trophy:t.treatYoSelf'] >= 100000) store.state.trophiesManual['t.treatYoSelf'] = Date.now();
-  delete store.state.counters['trophy:t.treatYoSelf'];
-  store.touch();
+  // Миграция v1.4: ручных счётчиков больше нет — пункт/трофей, где счётчик достиг цели, становится отмеченным
+  const counters = store.state.counters;
+  if (Object.keys(counters).length) {
+    progressData.items.filter((it) => it.manualComplete).forEach((it) => {
+      const c = Number(counters[it.id]) || 0;
+      if (c && c + app.progress.itemCount(it) >= it.target) store.state.done[it.id] = store.state.done[it.id] || Date.now();
+    });
+    const trophyTargets = { 't.topFun': 14, 't.loneRider': 5, 't.strangers': 8, 't.supplyDemand': 16, 't.onTheSpot': 10, 't.treatYoSelf': 100000 };
+    Object.entries(trophyTargets).forEach(([id, target]) => {
+      if ((Number(counters[`trophy:${id}`]) || 0) >= target) store.state.trophiesManual[id] = store.state.trophiesManual[id] || Date.now();
+    });
+    store.state.counters = {};
+    store.touch();
+  }
 
   const saved = store.settings.activeCategories;
   // Сохранённый фильтр мог ссылаться на удалённые категории — оставляем только существующие
