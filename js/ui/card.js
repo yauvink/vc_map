@@ -57,7 +57,7 @@ export function renderCard(app, root) {
         type: 'button',
         class: `link-chip link-chip--trophy grade-${t.grade}${st.earned ? ' is-earned' : ''}`,
         onclick: () => app.reveal('trophies', t.id)
-      }, `🏆 ${hiddenName ? 'Скрытый трофей' : t.name}${st.target > 1 ? ` · ${fmtNum(st.cur)}/${fmtNum(st.target)}` : ''}`));
+      }, `🏆 ${hiddenName ? 'Скрытый трофей' : t.nameRu || t.name}${st.target > 1 ? ` · ${fmtNum(st.cur)}/${fmtNum(st.target)}` : ''}`));
     });
     if (!items.length && !related.length && !trophies.length) {
       links.append(h('span.card-muted', null, 'Связана с трофеем — см. «Трофеи».'));

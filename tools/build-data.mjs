@@ -118,7 +118,7 @@ const items = ITEMS.map((it) => {
   return out;
 });
 const trophies = TROPHIES.map((t) => {
-  if (t.gap) gaps.push({ kind: 'trophy', id: t.id, name: t.name, text: t.gap });
+  if (t.gap) gaps.push({ kind: 'trophy', id: t.id, name: t.nameRu ? `${t.nameRu} (${t.name})` : t.name, text: t.gap });
   return { hidden: false, ...t };
 });
 

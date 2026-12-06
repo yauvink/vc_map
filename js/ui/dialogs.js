@@ -24,7 +24,7 @@ export function setupGaps(app) {
         let name = gap.name;
         if (g.kind === 'trophy') {
           const t = app.progress.trophyById.get(gap.id);
-          if (t?.hidden && app.store.settings.hideSpoilers && !app.progress.trophyState(t).earned) name = `${t.name} (скрытый)`;
+          if (t?.hidden && app.store.settings.hideSpoilers && !app.progress.trophyState(t).earned) name = `${t.nameRu || t.name} (скрытый)`;
         }
         list.append(h('button.gap-row', {
           type: 'button',

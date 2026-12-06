@@ -377,9 +377,11 @@ app.toast = function toast(text, undo, actionLabel = 'Отменить') {
 };
 
 // Отметить/снять с тостом «Отменить»
-app.setDone = function setDone(ids, value, label) {
+// opts.soft — обновить списки на месте (галочки в списках), без полной перерисовки
+app.setDone = function setDone(ids, value, label, opts) {
   const list = Array.isArray(ids) ? ids : [ids];
   if (!list.length) return;
+  if (opts?.soft) app.softNext = true;
   const undo = store.setDone(list, value);
   const text = label || (value ? (list.length > 1 ? `Отмечено: ${list.length}` : 'Отмечено ✓') : list.length > 1 ? `Снято отметок: ${list.length}` : 'Отметка снята');
   app.toast(text, undo);
@@ -614,6 +616,14 @@ app.reveal = function reveal(tab, id) {
   });
 };
 
+// Обновить прогресс в открытой вкладке, не пересоздавая списки: ничего не прыгает и не сортируется
+function patchActivePanel() {
+  const panel = els.panels[store.settings.tab];
+  if (!panel) return;
+  panel._patchSummary?.();
+  panel.querySelectorAll('.ci, .tr').forEach((el) => el._patch?.());
+}
+
 app.rerender = function rerender() {
   renderActivePanel();
 };
@@ -623,7 +633,12 @@ function onStoreChange() {
   renderHeader();
   updateCategoryCounts();
   app.updateMap();
-  renderActivePanel();
+  if (app.softNext) {
+    app.softNext = false;
+    patchActivePanel();
+  } else {
+    renderActivePanel();
+  }
   if (app.selected) {
     // метку могли удалить
     if (app.selected.isCustom && !store.state.custom.find((c) => c.id === app.selected.marker[0])) app.closeCard();

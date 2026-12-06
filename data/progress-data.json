@@ -1,5 +1,5 @@
 {
- "version": "2026-12-05",
+ "version": "2026-12-06",
  "sections": [
   {
    "id": "story",
@@ -1358,6 +1358,7 @@
    "hidden": false,
    "id": "t.platinum",
    "name": "Vice Got a Price!",
+   "nameRu": "У порока есть цена!",
    "grade": "platinum",
    "desc": "Получить все остальные трофеи.",
    "progress": {
@@ -1368,6 +1369,7 @@
    "hidden": true,
    "id": "t.justLikeParadise",
    "name": "Just Like Paradise",
+   "nameRu": "Как в раю",
    "grade": "bronze",
    "desc": "Пройти миссию Gone Fishing.",
    "progress": {
@@ -1379,6 +1381,7 @@
    "hidden": true,
    "id": "t.paradiseLost",
    "name": "Paradise Lost",
+   "nameRu": "Потерянный рай",
    "grade": "bronze",
    "desc": "Пройти главу 1.",
    "progress": {
@@ -1390,6 +1393,7 @@
    "hidden": true,
    "id": "t.drugMoney",
    "name": "T**s Ass Drug Money",
+   "nameRu": "Деньги, тачки и дурман",
    "grade": "bronze",
    "desc": "Пройти главу 2.",
    "progress": {
@@ -1401,6 +1405,7 @@
    "hidden": true,
    "id": "t.viceCityBaby",
    "name": "Vice City, Baby!",
+   "nameRu": "Это Вайс-Сити, детка!",
    "grade": "bronze",
    "desc": "Пройти главу 3.",
    "progress": {
@@ -1412,6 +1417,7 @@
    "hidden": true,
    "id": "t.topOfTheWorld",
    "name": "Top Of The World, Ma",
+   "nameRu": "На вершине мира, мам!",
    "grade": "bronze",
    "desc": "Пройти главу 4.",
    "progress": {
@@ -1423,6 +1429,7 @@
    "hidden": true,
    "id": "t.getOff",
    "name": "You Gotta Know When to Get Off",
+   "nameRu": "Вовремя сойти с дистанции",
    "grade": "gold",
    "desc": "Пройти финальную миссию.",
    "progress": {
@@ -1434,6 +1441,7 @@
    "hidden": true,
    "id": "t.trust",
    "name": "Trust",
+   "nameRu": "Доверие",
    "grade": "bronze",
    "desc": "Пройти миссию Breakfast Run.",
    "progress": {
@@ -1445,6 +1453,7 @@
    "hidden": true,
    "id": "t.breakTheBank",
    "name": "Break the Bank",
+   "nameRu": "Сорвать куш",
    "grade": "bronze",
    "desc": "Пройти миссию The Cartel Heist.",
    "progress": {
@@ -1456,6 +1465,7 @@
    "hidden": true,
    "id": "t.familyMatters",
    "name": "Family Matters",
+   "nameRu": "Семейные дела",
    "grade": "bronze",
    "desc": "Пройти миссию Child's Play.",
    "progress": {
@@ -1467,6 +1477,7 @@
    "hidden": true,
    "id": "t.dwnfall",
    "name": "DWNFALL",
+   "nameRu": "Падение",
    "grade": "bronze",
    "desc": "Пройти миссию Headliners.",
    "progress": {
@@ -1478,6 +1489,7 @@
    "hidden": true,
    "id": "t.hiJacked",
    "name": "Hi-Jacked",
+   "nameRu": "Перехват",
    "grade": "bronze",
    "desc": "Пройти миссию VCIA Takedown.",
    "progress": {
@@ -1489,6 +1501,7 @@
    "hidden": true,
    "id": "t.snowStorm",
    "name": "Snow Storm",
+   "nameRu": "Снежная буря",
    "grade": "bronze",
    "desc": "Пройти миссию Operation Savage Glory.",
    "progress": {
@@ -1500,6 +1513,7 @@
    "hidden": false,
    "id": "t.longRoad",
    "name": "A Long Road",
+   "nameRu": "Долгая дорога",
    "grade": "gold",
    "desc": "Достичь 100% прохождения.",
    "tip": "Все пункты вкладки «100%».",
@@ -1511,6 +1525,7 @@
    "hidden": false,
    "id": "t.cunningStunts",
    "name": "Cunning Stunts",
+   "nameRu": "Лихие трюки",
    "grade": "silver",
    "desc": "Выполнить 250 трюков.",
    "tip": "Любые 250 из 397. Быстрее всего — пролёты под мостами.",
@@ -1524,6 +1539,7 @@
    "hidden": false,
    "id": "t.masterOfNone",
    "name": "Master of None",
+   "nameRu": "Мастер на все руки",
    "grade": "bronze",
    "desc": "Попробовать каждый вид активности.",
    "tip": "По разу каждую из 9 активностей.",
@@ -1581,6 +1597,7 @@
    "hidden": false,
    "id": "t.shootist",
    "name": "The Shootist",
+   "nameRu": "Меткий стрелок",
    "grade": "silver",
    "desc": "Получить золото во всех испытаниях тира.",
    "tip": "42 золотых медали в двух тирах.",
@@ -1594,6 +1611,7 @@
    "hidden": false,
    "id": "t.topFun",
    "name": "Top Fun",
+   "nameRu": "Высший пилотаж",
    "grade": "bronze",
    "desc": "Выиграть гонку дронов Top Fun в каждой локации.",
    "tip": "По одной победе в каждой из 14 локаций.",
@@ -1609,6 +1627,7 @@
    "hidden": false,
    "id": "t.earnCash",
    "name": "Earn Cash, Not Kudos",
+   "nameRu": "Деньги, а не похвала",
    "grade": "bronze",
    "desc": "Выиграть 20 разных гонок.",
    "tip": "Из 40 уникальных гонок.",
@@ -1622,6 +1641,7 @@
    "hidden": false,
    "id": "t.baitedTackle",
    "name": "Baited My Tackle",
+   "nameRu": "Крупный улов",
    "grade": "bronze",
    "desc": "Победить Кэла в рыболовном состязании.",
    "tip": "После Feng Shui (глава 1) Кэл отмечает фиолетовую точку рыбалки.",
@@ -1637,6 +1657,7 @@
    "hidden": false,
    "id": "t.stickFiddler",
    "name": "Stick Fiddler",
+   "nameRu": "Мастер джойстика",
    "grade": "bronze",
    "desc": "Пройти до конца аркадную игру.",
    "tip": "Любую: три на консоли дома или Bang For Your Buck на автоматах.",
@@ -1651,6 +1672,7 @@
    "hidden": true,
    "id": "t.roadToRehab",
    "name": "Road to Rehabilitation",
+   "nameRu": "Путь к исправлению",
    "grade": "bronze",
    "desc": "Выполнить финальное задание для Энди.",
    "tip": "Только Люсия, с главы 3 (адрес в Belville).",
@@ -1685,6 +1707,7 @@
    "hidden": true,
    "id": "t.noBoatAccident",
    "name": "This Was No Boat Accident",
+   "nameRu": "Несчастный случай на воде",
    "grade": "bronze",
    "desc": "Выполнить финальное задание для Кентона.",
    "tip": "Сокровища с 7 кораблекрушений.",
@@ -1701,6 +1724,7 @@
    "hidden": true,
    "id": "t.loneRider",
    "name": "The Lone Rider",
+   "nameRu": "Одинокий всадник",
    "grade": "bronze",
    "desc": "Выполнить финальное задание для Билли.",
    "tip": "5 заданий в Thrillbilly Mud Club (Kelly County) после Coffee Break, последнее — Hometown Heroes.",
@@ -1715,6 +1739,7 @@
    "hidden": false,
    "id": "t.strangers",
    "name": "Strangers & Freaks",
+   "nameRu": "Чудаки и незнакомцы",
    "grade": "silver",
    "desc": "Пройти 8 цепочек заданий незнакомцев по всей Леониде.",
    "tip": "Считаются Kirk, Kyle, Yago, Pilot Pete. НЕ считаются Moses, Tyrone, Yasmani, Andy, Billy, Eddie.",
@@ -1727,6 +1752,7 @@
    "hidden": true,
    "id": "t.supplyDemand",
    "name": "Supply & Demand",
+   "nameRu": "Спрос и предложение",
    "grade": "bronze",
    "desc": "Выполнить финальное задание для Рэнди.",
    "tip": "Доставить 16 спорткаров из списка Рэнди в его гараж (запад Вайс-Сити).",
@@ -1742,6 +1768,7 @@
    "hidden": true,
    "id": "t.spinOnThis",
    "name": "Spin On This!",
+   "nameRu": "Покрутись на этом!",
    "grade": "bronze",
    "desc": "Выполнить финальное задание для Тайрона.",
    "tip": "Только Джейсон, после Here, Kitty Kitty. Уничтожить синтетические лаборатории (фиолетовые), затем Shut Down the Labs.",
@@ -1754,6 +1781,7 @@
    "hidden": false,
    "id": "t.pma",
    "name": "Positive Mental Attitude",
+   "nameRu": "Душевный покой",
    "grade": "bronze",
    "desc": "Помедитировать во всех местах Леониды.",
    "tip": "Счётчик до 18. Возможно пропускаемый: медитация Люсии на балконе в главе 1.",
@@ -1767,6 +1795,7 @@
    "hidden": true,
    "id": "t.fairGame",
    "name": "Fair Game",
+   "nameRu": "Честная добыча",
    "grade": "bronze",
    "desc": "Добыть уникальное животное для Брета.",
    "tip": "Колоды Брета — всё равно нужны все 15 для 100%.",
@@ -1779,6 +1808,7 @@
    "hidden": false,
    "id": "t.dontTouchDeck",
    "name": "Don't Touch My Deck",
+   "nameRu": "Руки прочь от колоды",
    "grade": "silver",
    "desc": "Собрать 3 сета коллекционных карточек.",
    "tip": "Любые 3 сета — на карте как раз есть 3 полных сета.",
@@ -1797,6 +1827,7 @@
    "hidden": false,
    "id": "t.wainker",
    "name": "You WAiNKer!",
+   "nameRu": "Сетевой эксгибиционист",
    "grade": "silver",
    "desc": "Сделать WAiNK в 100 локациях.",
    "progress": {
@@ -1809,6 +1840,7 @@
    "hidden": false,
    "id": "t.oneLastThing",
    "name": "One Last Thing",
+   "nameRu": "И напоследок",
    "grade": "bronze",
    "desc": "Выполнить 50 испытаний.",
    "progress": {
@@ -1821,6 +1853,7 @@
    "hidden": false,
    "id": "t.hotTogether",
    "name": "Hot Together",
+   "nameRu": "Жаркая парочка",
    "grade": "bronze",
    "desc": "Уйти от 4 звёзд розыска вместе с напарником.",
    "tip": "После Coffee Break. Ограбление хранилища всегда даёт 4 звезды. Удобно уходить в туннеле к северу от Ambrosia.",
@@ -1832,6 +1865,7 @@
    "hidden": false,
    "id": "t.retailTherapy",
    "name": "Retail Therapy",
+   "nameRu": "Шопинг-терапия",
    "grade": "bronze",
    "desc": "Ограбить 3 магазина подряд с напарником, не сбросив розыск.",
    "tip": "3 ювелирных на севере Вайс-Сити рядом друг с другом.",
@@ -1847,6 +1881,7 @@
    "hidden": false,
    "id": "t.whipItGood",
    "name": "Whip It Good",
+   "nameRu": "Знаток автопарка",
    "grade": "bronze",
    "desc": "Открыть 100 моделей транспорта.",
    "progress": {
@@ -1859,6 +1894,7 @@
    "hidden": false,
    "id": "t.gunslinger",
    "name": "Gunslinger",
+   "nameRu": "Стрелок",
    "grade": "bronze",
    "desc": "Убить 5 врагов за одно использование Combat Focus.",
    "tip": "Заполните Focus, возьмите автомат. Хорошо работает на бандитах в операциях банд.",
@@ -1870,6 +1906,7 @@
    "hidden": true,
    "id": "t.catchMe",
    "name": "Catch Me If You Can",
+   "nameRu": "Поймай, если сможешь",
    "grade": "bronze",
    "desc": "Совершить внеплановый вылет из VCIA.",
    "tip": "Угнать пассажирский лайнер у телетрапа (проще всего гейты E3/E4) и улететь на ~1 км.",
@@ -1885,6 +1922,7 @@
    "hidden": true,
    "id": "t.challengingTank",
    "name": "Challenging Tank",
+   "nameRu": "Броня крепка",
    "grade": "bronze",
    "desc": "Угнать танк на Mile Zero Air Station и повоевать.",
    "tip": "Танки в южной части базы Mile Zero (юго-западный остров Mariana County).",
@@ -1900,6 +1938,7 @@
    "hidden": false,
    "id": "t.sneakthief",
    "name": "Sneakthief",
+   "nameRu": "Тихий грабитель",
    "grade": "bronze",
    "desc": "Ограбить ювелирный незаметно.",
    "tip": "Snap Gun на заднюю дверь, код сейфа в записке. Хорошо подходит Richardson Jewelry & Diamonds.",
@@ -1915,6 +1954,7 @@
    "hidden": false,
    "id": "t.maxWithdrawal",
    "name": "Maximum Withdrawal",
+   "nameRu": "Максимальное снятие",
    "grade": "silver",
    "desc": "Ограбить 5 хранилищ банков и уйти.",
    "progress": {
@@ -1930,6 +1970,7 @@
    "hidden": false,
    "id": "t.classicBlitz",
    "name": "A Classic Blitz Play",
+   "nameRu": "Классический блиц",
    "grade": "bronze",
    "desc": "Ограбить инкассаторскую машину и уйти.",
    "tip": "Ограбление хранилища тоже считается, если уйти от розыска.",
@@ -1941,6 +1982,7 @@
    "hidden": false,
    "id": "t.goodtimeState",
    "name": "The Goodtime State",
+   "nameRu": "Штат праздника",
    "grade": "bronze",
    "desc": "Исследовать всю Леониду.",
    "tip": "Убрать туман со всей карты — быстрее всего на самолёте.",
@@ -1953,6 +1995,7 @@
    "hidden": false,
    "id": "t.pestControl",
    "name": "Pest Control",
+   "nameRu": "Дезинсекция",
    "grade": "bronze",
    "desc": "Ограбить нелегальную операцию каждой банды.",
    "tip": "По одной точке у каждой из 9 банд.",
@@ -1975,6 +2018,7 @@
    "hidden": true,
    "id": "t.inTheBeginning",
    "name": "In The Beginning…",
+   "nameRu": "В самом начале...",
    "grade": "bronze",
    "desc": "Выпить коктейль с видом на Ocean Beach.",
    "progress": {
@@ -1986,6 +2030,7 @@
    "hidden": true,
    "id": "t.capitalOffense",
    "name": "Capital Offense",
+   "nameRu": "Тяжкое преступление",
    "grade": "bronze",
    "desc": "Эффектно вылететь из автосалона.",
    "progress": {
@@ -1997,6 +2042,7 @@
    "hidden": true,
    "id": "t.bowling",
    "name": "Let's Go Bowling",
+   "nameRu": "Пойдем в боулинг",
    "grade": "bronze",
    "desc": "Довести дело до конца в боулинге Kolt & Associates.",
    "tip": "Kingpin Bowling (Port Gellhorn): часы, дробовик и сейф, потом уйти от полиции.",
@@ -2011,6 +2057,7 @@
    "hidden": true,
    "id": "t.personalBest",
    "name": "Personal Best",
+   "nameRu": "Личный рекорд",
    "grade": "bronze",
    "desc": "Прокачать силу на максимум обоим героям.",
    "tip": "Тренируйтесь в спортзалах вместе с напарником.",
@@ -2025,6 +2072,7 @@
    "hidden": true,
    "id": "t.actionsSpeak",
    "name": "Actions Speak Louder",
+   "nameRu": "Поступки громче слов",
    "grade": "bronze",
    "desc": "500 действий, меняющих криминальный профиль.",
    "tip": "Придёт само. Не уходите в профиль Irredeemable — он навсегда.",
@@ -2036,6 +2084,7 @@
    "hidden": true,
    "id": "t.badLuck",
    "name": "Bad Luck, I Guess",
+   "nameRu": "Видимо, не повезло",
    "grade": "bronze",
    "desc": "«Со второго раза получится».",
    "progress": {
@@ -2047,6 +2096,7 @@
    "hidden": true,
    "id": "t.truthOutThere",
    "name": "The Truth Is Out There",
+   "nameRu": "Истина где-то рядом",
    "grade": "bronze",
    "desc": "«Что это сейчас было?» — странное событие.",
    "progress": {
@@ -2058,6 +2108,7 @@
    "hidden": true,
    "id": "t.tenPin",
    "name": "Ten Pin",
+   "nameRu": "Страйк",
    "grade": "bronze",
    "desc": "Сбить людей ударом из транспорта (melee drive-by).",
    "progress": {
@@ -2069,6 +2120,7 @@
    "hidden": false,
    "id": "t.dimeOnDollar",
    "name": "Dime on the Dollar",
+   "nameRu": "Чистая прибыль",
    "grade": "bronze",
    "desc": "Отмыть $250 000 мечеными купюрами через контакты.",
    "progress": {
@@ -2084,6 +2136,7 @@
    "hidden": false,
    "id": "t.treatYoSelf",
    "name": "Treat Yo Self",
+   "nameRu": "Ни в чем себе не отказывай",
    "grade": "bronze",
    "desc": "Потратить $100 000 в магазинах.",
    "tip": "Быстрее всего — оружие, тюнинг и тату.",
@@ -2095,6 +2148,7 @@
    "hidden": false,
    "id": "t.littleBoxes",
    "name": "Little Boxes",
+   "nameRu": "Личные боксы",
    "grade": "bronze",
    "desc": "Купить все гаражи.",
    "tip": "8 гаражей в приложении Vice City Real Estate (после Daily Driver), ~$160 000.",
@@ -2110,6 +2164,7 @@
    "hidden": false,
    "id": "t.onTheSpot",
    "name": "On the Spot",
+   "nameRu": "Всегда под рукой",
    "grade": "bronze",
    "desc": "Зарегистрировать 10 машин в приложении Scooter Bros.",
    "tip": "Гараж Моисея в Port Gellhorn, с главы 3 — любой Pay 'n' Spray.",
@@ -2222,91 +2277,91 @@
   {
    "kind": "trophy",
    "id": "t.topFun",
-   "name": "Top Fun",
+   "name": "Высший пилотаж (Top Fun)",
    "text": "Точки дронов на карте — это 42 заезда без группировки по 14 локациям, поэтому трофей отмечается вручную."
   },
   {
    "kind": "trophy",
    "id": "t.baitedTackle",
-   "name": "Baited My Tackle",
+   "name": "Крупный улов (Baited My Tackle)",
    "text": "Нет координат точек Кэла (на карте есть только общие рыбные места)."
   },
   {
    "kind": "trophy",
    "id": "t.roadToRehab",
-   "name": "Road to Rehabilitation",
+   "name": "Путь к исправлению (Road to Rehabilitation)",
    "text": "Нет координат точки Энди в Belville."
   },
   {
    "kind": "trophy",
    "id": "t.strangers",
-   "name": "Strangers & Freaks",
+   "name": "Чудаки и незнакомцы (Strangers & Freaks)",
    "text": "Неизвестен полный список подходящих цепочек незнакомцев (подтверждены 4 из 8) и их координаты."
   },
   {
    "kind": "trophy",
    "id": "t.supplyDemand",
-   "name": "Supply & Demand",
+   "name": "Спрос и предложение (Supply & Demand)",
    "text": "На карте 9 точек «Машины Рэнди», а машин в списке 16 — нет полного списка машин и мест их появления."
   },
   {
    "kind": "trophy",
    "id": "t.spinOnThis",
-   "name": "Spin On This!",
+   "name": "Покрутись на этом! (Spin On This!)",
    "text": "Нет координат и количества лабораторий Тайрона."
   },
   {
    "kind": "trophy",
    "id": "t.fairGame",
-   "name": "Fair Game",
+   "name": "Честная добыча (Fair Game)",
    "text": "Не подтверждено, какое животное даёт трофей."
   },
   {
    "kind": "trophy",
    "id": "t.catchMe",
-   "name": "Catch Me If You Can",
+   "name": "Поймай, если сможешь (Catch Me If You Can)",
    "text": "Нет точной точки гейтов E3/E4 — на карте показана ж/д станция VCIA Terminal рядом."
   },
   {
    "kind": "trophy",
    "id": "t.challengingTank",
-   "name": "Challenging Tank",
+   "name": "Броня крепка (Challenging Tank)",
    "text": "Нет точки танков — на карте показан трамплин «Mile Zero Air Station South» рядом."
   },
   {
    "kind": "trophy",
    "id": "t.goodtimeState",
-   "name": "The Goodtime State",
+   "name": "Штат праздника (The Goodtime State)",
    "text": "Нет данных о тумане войны — отмечайте трофей вручную."
   },
   {
    "kind": "trophy",
    "id": "t.inTheBeginning",
-   "name": "In The Beginning…",
+   "name": "В самом начале... (In The Beginning…)",
    "text": "Точные шаги и место не подтверждены."
   },
   {
    "kind": "trophy",
    "id": "t.capitalOffense",
-   "name": "Capital Offense",
+   "name": "Тяжкое преступление (Capital Offense)",
    "text": "Точные шаги и место (какой автосалон) не подтверждены."
   },
   {
    "kind": "trophy",
    "id": "t.badLuck",
-   "name": "Bad Luck, I Guess",
+   "name": "Видимо, не повезло (Bad Luck, I Guess)",
    "text": "Условие трофея не подтверждено."
   },
   {
    "kind": "trophy",
    "id": "t.truthOutThere",
-   "name": "The Truth Is Out There",
+   "name": "Истина где-то рядом (The Truth Is Out There)",
    "text": "Условие и место события не подтверждены."
   },
   {
    "kind": "trophy",
    "id": "t.tenPin",
-   "name": "Ten Pin",
+   "name": "Страйк (Ten Pin)",
    "text": "Точное условие не подтверждено."
   }
  ]

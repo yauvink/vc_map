@@ -6,14 +6,28 @@ export function renderChecklist(app, panel) {
   const o = progress.overall();
 
   panel.innerHTML = '';
-  panel.append(
-    h('div.checklist-summary', null,
-      h('div.checklist-big-pct', null, `${o.official}%`),
+  const buildSummary = () => {
+    const ov = progress.overall();
+    return h('div.checklist-summary', null,
+      h('div.checklist-big-pct', null, `${ov.official}%`),
       h('div', null,
-        h('div.checklist-sub', null, `Выполнено пунктов: ${o.completeItems} из ${o.totalItems}`),
-        h('div.checklist-hint', null, `Веса как в игре. С учётом частичного прогресса: ${o.partial}%.`),
-        h('div.checklist-hint', null, 'ⓘ — для пункта не хватает данных (координат или списка).')))
-  );
+        h('div.checklist-sub', null, `Выполнено пунктов: ${ov.completeItems} из ${ov.totalItems}`),
+        h('div.checklist-hint', null, `Веса как в игре. С учётом частичного прогресса: ${ov.partial}%.`),
+        h('div.checklist-hint', null, 'ⓘ — для пункта не хватает данных (координат или списка).')));
+  };
+  let summaryEl = buildSummary();
+  panel.append(summaryEl);
+  // Точечное обновление без перерисовки списка (см. app.patchActivePanel)
+  panel._patchSummary = () => {
+    const next = buildSummary();
+    summaryEl.replaceWith(next);
+    summaryEl = next;
+    panel.querySelectorAll('.check-group-title[data-sec]').forEach((el) => {
+      const sec = progressData.sections.find((x) => x.id === el.dataset.sec);
+      const items = progressData.items.filter((it) => it.section === sec.id);
+      el.textContent = `${sec.name} · ${sec.weight}% · ${items.filter((it) => progress.itemComplete(it)).length}/${items.length}`;
+    });
+  };
 
   // В каждом разделе пройденные пункты скрыты; кнопка внизу раздела показывает их.
   // Раскрытый пункт остаётся на месте, даже если его только что отметили.
@@ -23,7 +37,7 @@ export function renderChecklist(app, panel) {
     const showSecDone = app.showDoneSections.has(sec.id);
     const visible = items.filter((it) => showSecDone || !doneItems.includes(it));
     const doneCount = items.filter((it) => progress.itemComplete(it)).length;
-    panel.append(h('h3.check-group-title', null, `${sec.name} · ${sec.weight}% · ${doneCount}/${items.length}`));
+    panel.append(h('h3.check-group-title', { dataset: { sec: sec.id } }, `${sec.name} · ${sec.weight}% · ${doneCount}/${items.length}`));
     if (!visible.length) panel.append(h('p.list-footnote', null, 'Все пункты раздела пройдены 🎉'));
     visible.forEach((it) => panel.append(renderItem(app, it)));
     if (doneItems.length) {
@@ -39,8 +53,8 @@ export function renderChecklist(app, panel) {
   }
 }
 
-function renderItem(app, it) {
-  const { progress, store } = app;
+function buildItemSummary(app, it) {
+  const { progress } = app;
   const count = progress.itemCount(it);
   const complete = count >= it.target;
   const binary = it.manualComplete && !it.mapCategories?.length && !count;
@@ -51,12 +65,7 @@ function renderItem(app, it) {
       ? `Цель: ${goal}`
       : `${fmtNum(count)} / ${fmtNum(it.target)}${it.total && it.total !== it.target ? ` (из ${fmtNum(it.total)})` : ''}`;
 
-  const details = h('details.ci', {
-    class: `ci${complete ? ' is-done' : ''}`,
-    dataset: { id: it.id },
-    open: app.expanded.has(it.id)
-  });
-  const summary = h('summary.ci-head', null,
+  return h('summary.ci-head', null,
     h('div.ci-title-row', null,
       h('span.ci-check', { 'aria-hidden': 'true' }, complete ? '✓' : ''),
       h('span.ci-title', null, it.name),
@@ -66,6 +75,16 @@ function renderItem(app, it) {
       h('div.progress-track', null, h('div.progress-fill', { style: { '--progress-pct': `${pct(count, it.target)}%` } })),
       h('span.ci-count', null, countText))
   );
+}
+
+function renderItem(app, it) {
+  const { progress } = app;
+  const details = h('details.ci', {
+    class: `ci${progress.itemComplete(it) ? ' is-done' : ''}`,
+    dataset: { id: it.id },
+    open: app.expanded.has(it.id)
+  });
+  let summary = buildItemSummary(app, it);
   details.append(summary);
 
   const body = h('div.ci-body');
@@ -75,6 +94,14 @@ function renderItem(app, it) {
     fillItemBody(app, it, body);
   };
   if (details.open) fill();
+  // Обновить заголовок, прогресс и кнопки пункта на месте, не трогая список точек
+  details._patch = () => {
+    const next = buildItemSummary(app, it);
+    summary.replaceWith(next);
+    summary = next;
+    details.classList.toggle('is-done', progress.itemComplete(it));
+    body._patch?.();
+  };
   details.addEventListener('toggle', () => {
     if (details.open) {
       app.expanded.add(it.id);
@@ -104,17 +131,37 @@ function fillItemBody(app, it, body) {
   if (it.entries?.length) parts.push(`отмечено: ${b.entries} из ${it.entries.length}`);
   if (b.custom) parts.push(`свои метки: ${b.custom}`);
   if (b.manualDone) parts.push('пункт отмечен пройденным');
-  if (parts.length > 1 || b.manualDone) body.append(h('div.ci-breakdown', null, parts.join(' · ')));
+  const breakdownEl = h('div.ci-breakdown', null, parts.join(' · '));
+  breakdownEl.hidden = !(parts.length > 1 || b.manualDone);
+  body.append(breakdownEl);
 
   // Пункт целиком: одна кнопка
-  if (it.manualComplete) {
+  let doneBtn = null;
+  const syncDoneBtn = () => {
+    if (!doneBtn) return;
     const done = store.isDone(it.id);
-    body.append(h('button.btn-primary.btn-done', {
+    doneBtn.classList.toggle('is-found', done);
+    doneBtn.textContent = done ? '✓ Пройдено — снять отметку' : 'Отметить пройденным';
+  };
+  if (it.manualComplete) {
+    doneBtn = h('button.btn-primary.btn-done', {
       type: 'button',
-      class: `btn-primary btn-done${done ? ' is-found' : ''}`,
-      onclick: () => app.setDone(it.id, !done)
-    }, done ? '✓ Пройдено — снять отметку' : 'Отметить пройденным'));
+      onclick: () => app.setDone(it.id, !store.isDone(it.id), undefined, { soft: true })
+    });
+    syncDoneBtn();
+    body.append(doneBtn);
   }
+  body._patch = () => {
+    const nb = progress.itemBreakdown(it);
+    const np = [];
+    if (it.mapCategories?.length) np.push(`точки на карте: ${fmtNum(nb.markers)} из ${fmtNum(it.mapTotal)}`);
+    if (it.entries?.length) np.push(`отмечено: ${nb.entries} из ${it.entries.length}`);
+    if (nb.custom) np.push(`свои метки: ${nb.custom}`);
+    if (nb.manualDone) np.push('пункт отмечен пройденным');
+    breakdownEl.textContent = np.join(' · ');
+    breakdownEl.hidden = !(np.length > 1 || nb.manualDone);
+    syncDoneBtn();
+  };
 
 
   // Кнопки карты
@@ -217,8 +264,13 @@ export function entryRow(app, e) {
     e.num ? `${e.num}. ${e.name}` : e.name);
   if (spoiler) title.addEventListener('click', (ev) => { ev.preventDefault(); title.classList.remove('spoiler'); }, { once: true });
   const cb = h('input', { type: 'checkbox', checked: done, 'aria-label': e.name });
-  cb.addEventListener('change', () => app.setDone(e.id, cb.checked));
-  return h('label.check-row', { class: `check-row${done ? ' is-done' : ''}` }, cb, h('span.check-row-text', null, title));
+  const row = h('label.check-row', { class: `check-row${done ? ' is-done' : ''}` }, cb, h('span.check-row-text', null, title));
+  // Строка остаётся на месте: меняем только её вид, список не перерисовывается
+  cb.addEventListener('change', () => {
+    row.classList.toggle('is-done', cb.checked);
+    app.setDone(e.id, cb.checked, undefined, { soft: true });
+  });
+  return row;
 }
 
 function markerRow(app, m, isCustom = false) {
@@ -226,8 +278,11 @@ function markerRow(app, m, isCustom = false) {
   const done = store.isDone(m[0]);
   const cat = isCustom ? null : app.mapData.categories[m[1]];
   const cb = h('input', { type: 'checkbox', checked: done, 'aria-label': m[4] });
-  cb.addEventListener('change', () => app.setDone(m[0], cb.checked));
   const note = isCustom ? store.state.custom.find((c) => c.id === m[0])?.note : store.state.notes[m[0]];
+  cb.addEventListener('change', () => {
+    cb.closest('.check-row')?.classList.toggle('is-done', cb.checked);
+    app.setDone(m[0], cb.checked, undefined, { soft: true });
+  });
   return h('div.check-row', { class: `check-row check-row--marker${done ? ' is-done' : ''}` },
     cb,
     isCustom ? h('span.custom-dot', null, '✎') : spriteIcon(cat, 18),

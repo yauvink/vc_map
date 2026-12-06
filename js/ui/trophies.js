@@ -25,21 +25,28 @@ export function renderTrophies(app, panel) {
   const filter = store.settings.trophyFilter || 'all';
 
   const states = new Map(progressData.trophies.map((t) => [t.id, progress.trophyState(t)]));
-  const earned = [...states.values()].filter((s) => s.earned).length;
 
   panel.innerHTML = '';
-  const byGrade = GRADES.map((g) => {
-    const list = progressData.trophies.filter((t) => t.grade === g.id);
-    const e = list.filter((t) => states.get(t.id).earned).length;
-    return h('span.grade-stat', { class: `grade-stat grade-${g.id}` }, h('span.grade-dot'), `${e}/${list.length}`);
-  });
-  panel.append(
-    h('div.checklist-summary', null,
-      h('div.checklist-big-pct', null, `${earned}/${progressData.trophies.length}`),
+  const buildSummary = (st) => {
+    const total = [...st.values()].filter((x) => x.earned).length;
+    const byGrade = GRADES.map((g) => {
+      const list = progressData.trophies.filter((t) => t.grade === g.id);
+      const e = list.filter((t) => st.get(t.id).earned).length;
+      return h('span.grade-stat', { class: `grade-stat grade-${g.id}` }, h('span.grade-dot'), `${e}/${list.length}`);
+    });
+    return h('div.checklist-summary', null,
+      h('div.checklist-big-pct', null, `${total}/${progressData.trophies.length}`),
       h('div', null,
         h('div.checklist-sub', null, 'Трофеи PS5'),
-        h('div.grade-stats', null, byGrade)))
-  );
+        h('div.grade-stats', null, byGrade)));
+  };
+  let summaryEl = buildSummary(states);
+  panel.append(summaryEl);
+  panel._patchSummary = () => {
+    const next = buildSummary(new Map(progressData.trophies.map((t) => [t.id, progress.trophyState(t)])));
+    summaryEl.replaceWith(next);
+    summaryEl = next;
+  };
 
   const chips = h('div.presets-row.trophy-filters');
   FILTERS.forEach((f) => {
@@ -74,37 +81,47 @@ export function renderTrophies(app, panel) {
 
 function renderTrophy(app, t, st, targets) {
   const { store, progress } = app;
-  const spoiler = t.hidden && store.settings.hideSpoilers && !st.earned;
-  const numeric = st.target !== null && st.target > 1;
-  const fmt = st.money ? fmtMoney : fmtNum;
-
   const details = h('details.tr', {
     class: `tr grade-${t.grade}${st.earned ? ' is-done' : ''}`,
     dataset: { id: t.id },
     open: app.expanded.has(t.id)
   });
-  const nameEl = h('span.tr-name', { class: `tr-name${spoiler ? ' spoiler' : ''}` }, t.name);
-  const descEl = h('span.tr-desc', { class: `tr-desc${spoiler ? ' spoiler' : ''}` }, t.desc);
-  details.append(h('summary.tr-head', null,
-    h('span.tr-cup', { 'aria-hidden': 'true', html: CUP_SVG + (st.earned ? CHECK_BADGE : '') }),
-    h('div.tr-main', null,
-      h('div.tr-title-row', null, nameEl, t.hidden ? h('span.tr-tag', null, 'скрытый') : null, t.gap ? h('span.gap-badge', { title: 'Не хватает данных' }, 'ⓘ') : null),
-      descEl,
-      numeric
-        ? h('div.ci-progress', null,
-          h('div.progress-track', null, h('div.progress-fill', { style: { '--progress-pct': `${pct(st.cur, st.target)}%` } })),
-          h('span.ci-count', null, `${fmt(st.cur)} / ${fmt(st.target)}`))
-        : null)
-  ));
+  let nameEl;
+  let descEl;
+  const buildHead = (state) => {
+    const isSpoiler = t.hidden && store.settings.hideSpoilers && !state.earned && !details.open;
+    const isNumeric = state.target !== null && state.target > 1;
+    const f = state.money ? fmtMoney : fmtNum;
+    nameEl = h('span.tr-name', { class: `tr-name${isSpoiler ? ' spoiler' : ''}` }, t.nameRu || t.name);
+    descEl = h('span.tr-desc', { class: `tr-desc${isSpoiler ? ' spoiler' : ''}` }, t.desc);
+    return h('summary.tr-head', null,
+      h('span.tr-cup', { 'aria-hidden': 'true', html: CUP_SVG + (state.earned ? CHECK_BADGE : '') }),
+      h('div.tr-main', null,
+        h('div.tr-title-row', null, nameEl, t.hidden ? h('span.tr-tag', null, 'скрытый') : null, t.gap ? h('span.gap-badge', { title: 'Не хватает данных' }, 'ⓘ') : null),
+        t.nameRu ? h('span.tr-name-en', { class: `tr-name-en${isSpoiler ? ' spoiler' : ''}` }, t.name) : null,
+        descEl,
+        isNumeric
+          ? h('div.ci-progress', null,
+            h('div.progress-track', null, h('div.progress-fill', { style: { '--progress-pct': `${pct(state.cur, state.target)}%` } })),
+            h('span.ci-count', null, `${f(state.cur)} / ${f(state.target)}`))
+          : null));
+  };
+  let head = buildHead(st);
+  details.append(head);
+  // Обновить иконку и прогресс на месте (без перерисовки и прыжка списка)
+  details._patch = () => {
+    const ns = progress.trophyState(t);
+    const next = buildHead(ns);
+    head.replaceWith(next);
+    head = next;
+    details.classList.toggle('is-done', ns.earned);
+  };
 
   const body = h('div.ci-body');
   details.append(body);
   const fill = () => {
     body.innerHTML = '';
-    if (spoiler) {
-      nameEl.classList.remove('spoiler');
-      descEl.classList.remove('spoiler');
-    }
+    details.querySelectorAll('.tr-head .spoiler').forEach((el) => el.classList.remove('spoiler'));
     if (t.tip) body.append(h('p.ci-note', null, t.tip));
     if (t.gap) body.append(h('p.ci-gap', null, h('strong', null, 'ⓘ Нужна информация: '), t.gap));
 
@@ -144,12 +161,15 @@ function renderTrophy(app, t, st, targets) {
     if (targets.categories.length || targets.markers.length) {
       row.append(h('button.check-jump-btn', {
         type: 'button',
-        onclick: () => app.focusOn({ label: t.name, categories: targets.categories, markers: targets.markers, itemId: p.type === 'item' ? p.item : null })
+        onclick: () => app.focusOn({ label: t.nameRu || t.name, categories: targets.categories, markers: targets.markers, itemId: p.type === 'item' ? p.item : null })
       }, '🗺 Показать на карте'));
     }
     // Ручная отметка — всегда доступна (на случай, если трофей получен, а данные неполные)
     const cb = h('input', { type: 'checkbox', checked: st.manual });
-    cb.addEventListener('change', () => store.setTrophyManual(t.id, cb.checked));
+    cb.addEventListener('change', () => {
+      app.softNext = true;
+      store.setTrophyManual(t.id, cb.checked);
+    });
     row.append(h('label.toggle-chip.toggle-chip--inline', null, cb,
       h('span', null, p.type === 'manual' ? 'Получен' : 'Получен (отметить вручную)')));
     body.append(row);
