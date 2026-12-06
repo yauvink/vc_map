@@ -875,3 +875,10 @@ select,
   cursor: default;
   text-align: center;
 }
+
+/* WebKit (Safari на iPhone) при перестройке заголовков в списке «перепривязывал» прокрутку
+   к другому элементу, и список уезжал. Высоты при обновлении не меняются, якорь не нужен */
+.tab-panel,
+.tab-panel * {
+  overflow-anchor: none;
+}

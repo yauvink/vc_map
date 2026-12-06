@@ -1,6 +1,6 @@
 // Service worker VC Map: офлайн-работа приложения и кэш просмотренных тайлов карты.
 // VERSION синхронизирована с js/version.js — меняйте через tools/bump-version.sh
-const VERSION = '1.9.0';
+const VERSION = '1.9.1';
 const CACHE_STATIC = `vcmap-static-${VERSION}`;
 const CACHE_DATA = 'vcmap-data';
 const CACHE_TILES = 'vcmap-tiles-v1';

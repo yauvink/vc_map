@@ -84,7 +84,7 @@ function renderItem(app, it) {
     dataset: { id: it.id },
     open: app.expanded.has(it.id)
   });
-  let summary = buildItemSummary(app, it);
+  const summary = buildItemSummary(app, it);
   details.append(summary);
 
   const body = h('div.ci-body');
@@ -96,9 +96,8 @@ function renderItem(app, it) {
   if (details.open) fill();
   // Обновить заголовок, прогресс и кнопки пункта на месте, не трогая список точек
   details._patch = () => {
-    const next = buildItemSummary(app, it);
-    summary.replaceWith(next);
-    summary = next;
+    // Только содержимое <summary> (замена элемента заставляет Safari прокручивать список)
+    summary.replaceChildren(...buildItemSummary(app, it).childNodes);
     details.classList.toggle('is-done', progress.itemComplete(it));
     body._patch?.();
   };

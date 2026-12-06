@@ -106,14 +106,14 @@ function renderTrophy(app, t, st, targets) {
             h('span.ci-count', null, `${f(state.cur)} / ${f(state.target)}`))
           : null));
   };
-  let head = buildHead(st);
+  const head = buildHead(st);
   details.append(head);
   // Обновить иконку и прогресс на месте (без перерисовки и прыжка списка)
   details._patch = () => {
     const ns = progress.trophyState(t);
-    const next = buildHead(ns);
-    head.replaceWith(next);
-    head = next;
+    // Меняем только содержимое <summary>: замена самого элемента заставляет Safari
+    // прокручивать список к нажатой галочке
+    head.replaceChildren(...buildHead(ns).childNodes);
     details.classList.toggle('is-done', ns.earned);
   };
 
