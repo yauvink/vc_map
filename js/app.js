@@ -196,6 +196,8 @@ function initMap() {
   app.tileLayer = L.tileLayer(cfg.tiles[store.settings.tileStyle] || cfg.tiles.day, {
     minZoom: cfg.minZoom,
     maxZoom: cfg.maxZoom,
+    // У mapgenie тайлы есть только до 16 уровня — дальше Leaflet растягивает их, а не грузит пустые
+    maxNativeZoom: cfg.tilesMaxZoom || 16,
     noWrap: true,
     errorTileUrl: 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'
   }).addTo(app.map);

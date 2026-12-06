@@ -98,6 +98,7 @@ const mapData = {
     ...ref.config,
     center: [0.435, -0.655],
     zoom: 12,
+    tilesMaxZoom: 16, // максимальный уровень, для которого у mapgenie есть тайлы (tiles_max_zoom)
     maxBounds: [[0.12, -1.18], [1.24, -0.2]]
   },
   sections,
