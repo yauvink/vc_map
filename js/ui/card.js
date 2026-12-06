@@ -29,14 +29,21 @@ export function renderCard(app, root) {
         h('span', { html: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18M6 6l12 12"/></svg>' })))
   );
 
-  // Главная кнопка
-  const doneBtn = h('button.btn-primary.btn-done', {
-    type: 'button',
-    class: `btn-primary btn-done${done ? ' is-found' : ''}`,
-    onclick: () => app.setDone(id, !done)
-  }, done ? '✓ Выполнено — снять отметку' : 'Отметить выполненным');
-  root.append(h('div.marker-card-actions.marker-card-actions--main', null, doneBtn));
-  if (done && !store.settings.showCompleted) {
+  // Главная кнопка. Если всё связанное с точкой уже закрыто — она выполнена автоматически
+  const autoDone = !isCustom && !done && progress.isAutoDone(id);
+  if (autoDone) {
+    root.append(h('div.marker-card-actions.marker-card-actions--main', null,
+      h('div.btn-primary.btn-done.is-found.is-auto', { role: 'status' }, '✓ Выполнено автоматически')));
+    root.append(h('p.card-muted', null, 'Все пункты 100% и трофеи, связанные с этой точкой, уже закрыты.'));
+  } else {
+    const doneBtn = h('button.btn-primary.btn-done', {
+      type: 'button',
+      class: `btn-primary btn-done${done ? ' is-found' : ''}`,
+      onclick: () => app.setDone(id, !done)
+    }, done ? '✓ Выполнено — снять отметку' : 'Отметить выполненным');
+    root.append(h('div.marker-card-actions.marker-card-actions--main', null, doneBtn));
+  }
+  if ((done || autoDone) && !store.settings.showCompleted) {
     root.append(h('p.card-muted', null, 'Точка скрыта с карты, потому что выключено «Показывать выполненные».'));
   }
 
@@ -105,7 +112,7 @@ function itemChip(app, it, counted) {
     class: `link-chip${complete ? ' is-earned' : ''}${counted ? '' : ' is-related'}`,
     title: counted ? 'Точка засчитывается в этот пункт' : 'Связанная точка (не засчитывается автоматически)',
     onclick: () => app.reveal('checklist', it.id)
-  }, `${counted ? '' : '↗ '}${it.name} · ${fmtNum(cur)}/${fmtNum(it.target)}`);
+  }, `${counted ? '' : '↗ '}${it.name} · ${it.manualComplete && !it.mapCategories?.length ? (complete ? '✓ выполнено' : 'не выполнено') : `${fmtNum(cur)}/${fmtNum(it.target)}`}`);
 }
 
 export { GRADE_LABEL };

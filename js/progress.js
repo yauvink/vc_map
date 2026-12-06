@@ -42,7 +42,8 @@ export class Progress {
     progressData.items.forEach((it) => (it.entries || []).forEach((e) => this.entryOwner.set(e.id, it)));
 
     this._cache = null;
-    store.subscribe(() => { this._cache = null; });
+    this._auto = null;
+    store.subscribe(() => { this._cache = null; this._auto = null; });
   }
 
   get s() {
@@ -175,6 +176,37 @@ export class Progress {
     }
     const markers = new Set([...(t.markers || []), ...(p.markers || [])]);
     return { categories: [...cats], markers: [...markers] };
+  }
+
+  // Точка закрыта автоматически: все пункты 100% и трофеи, с которыми она связана, уже выполнены
+  // (например, Pay 'n' Spray, когда закрыты «Сбыт транспорта» и «Всегда под рукой»).
+  // На прогресс это не влияет — только на отображение точки.
+  isAutoDone(markerId) {
+    if (!this._auto) this._auto = { markers: new Map(), items: new Map(), trophies: new Map() };
+    const c = this._auto;
+    if (c.markers.has(markerId)) return c.markers.get(markerId);
+    const m = this.markerById.get(markerId);
+    let res = false;
+    if (m) {
+      const { items, related, trophies } = this.markerLinks(m);
+      const itemDone = (it) => {
+        if (!c.items.has(it.id)) c.items.set(it.id, this.itemComplete(it));
+        return c.items.get(it.id);
+      };
+      const trophyDone = (t) => {
+        if (!c.trophies.has(t.id)) c.trophies.set(t.id, this.trophyState(t).earned);
+        return c.trophies.get(t.id);
+      };
+      const all = [...items, ...related];
+      res = (all.length + trophies.length > 0) && all.every(itemDone) && trophies.every(trophyDone);
+    }
+    c.markers.set(markerId, res);
+    return res;
+  }
+
+  // Выполнена вручную или закрыта автоматически
+  isEffectivelyDone(id) {
+    return Boolean(this.s.done[id]) || this.isAutoDone(id);
   }
 
   // Во что засчитывается точка (для карточки)

@@ -203,7 +203,7 @@ function initMap() {
 
   app.layer = new SpriteMarkerLayer({
     atlasUrl: cfg.atlasUrl,
-    isDone: (id) => store.isDone(id),
+    isDone: (id) => app.progress.isEffectivelyDone(id),
     hasNote: () => false,
     onMarkerClick: (marker, cat, isCustom) => {
       if (!marker) return app.closeCard();
@@ -259,13 +259,14 @@ function setAddPinMode(active) {
 function getVisible() {
   const showDone = store.settings.showCompleted;
   const done = store.state.done;
+  const isDone = (id) => app.progress.isEffectivelyDone(id);
   const f = app.focus;
   const out = [];
   for (const m of app.mapData.markers) {
     if (f) {
       if (!(f.markers?.has(m[0]) || f.categories?.has(m[1]))) continue;
     } else if (!app.activeCategories.has(m[1])) continue;
-    if (!showDone && done[m[0]]) continue;
+    if (!showDone && isDone(m[0])) continue;
     out.push(m);
   }
   const custom = store.state.custom.filter((c) => {
@@ -279,7 +280,7 @@ function getVisible() {
 app.updateMap = function updateMap() {
   const { markers, custom } = getVisible();
   const done = store.state.done;
-  const left = markers.filter((m) => !done[m[0]]).length + custom.filter((c) => !done[c.id]).length;
+  const left = markers.filter((m) => !app.progress.isEffectivelyDone(m[0])).length + custom.filter((c) => !done[c.id]).length;
   els.visibleCount.textContent = fmtNum(markers.length + custom.length);
   els.leftCount.textContent = fmtNum(left);
   if (app.layer) {
@@ -306,7 +307,7 @@ app.focusOn = function focusOn({ label, categories = [], markers = [], itemId = 
 
   const pts = app.mapData.markers
     .filter((m) => app.focus.categories.has(m[1]) || app.focus.markers?.has(m[0]))
-    .filter((m) => store.settings.showCompleted || !store.isDone(m[0]))
+    .filter((m) => store.settings.showCompleted || !app.progress.isEffectivelyDone(m[0]))
     .map((m) => [m[2], m[3]]);
   store.state.custom.filter((c) => itemId && c.itemId === itemId).forEach((c) => pts.push([c.lat, c.lng]));
   if (pts.length === 1) app.map.flyTo(pts[0], Math.max(app.map.getZoom(), 14), { duration: 0.6 });
@@ -539,7 +540,7 @@ function setupSearch() {
       els.searchResults.append(h('div.search-item', null, h('span.search-item-cat', null, 'Ничего не найдено')));
     }
     matches.forEach(({ m, cat, isCustom }) => {
-      const done = store.isDone(m[0]);
+      const done = app.progress.isEffectivelyDone(m[0]);
       const btn = h('button.search-item', { type: 'button', class: `search-item${done ? ' is-done' : ''}` },
         isCustom ? h('span.custom-dot', null, '✎') : spriteIcon(cat),
         h('div.search-item-meta', null,

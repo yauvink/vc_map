@@ -870,3 +870,8 @@ select,
   color: var(--text-muted);
   margin-top: 1px;
 }
+
+.btn-done.is-auto {
+  cursor: default;
+  text-align: center;
+}
